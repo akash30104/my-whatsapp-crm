@@ -1168,7 +1168,7 @@
       "nameHint": "고객 이름이 들어갈 자리에 '{name}'을 쓰세요.",
       "preview": "미리보기",
       "next": "다음: 받는 사람 선택",
-      "preparing": "목록 준비 중…",
+      "preparing": "보낼 준비 중…",
       "noRecipients": "이 대상에 해당하는 사람이 없습니다.",
       "tooMany": "{count}명입니다. 대량 메시지당 최대 {max}명 — 목록을 나누세요.",
       "confirm": "{count}명에게 이 메시지를 보낼까요? 약 {minutes}분 걸립니다. 이 페이지를 닫아도 계속 전송됩니다.",
@@ -1194,7 +1194,11 @@
       "pasteCount": "{count, plural, =0 {아직 번호 없음} other {번호 #개 준비됨}}",
       "pasteDuplicates": "중복 {count}개 제거",
       "pasteInvalid": "잘못된 번호 {count}개",
-      "sendNow": "{count}명에게 보내기"
+      "sendNow": "{count}명에게 보내기",
+      "liveTitle": "\"{name}\" 보내는 중…",
+      "liveCount": "{total}개 중 {done}개 완료",
+      "liveLeft": "약 {minutes}분 남음",
+      "liveHint": "이 페이지를 닫아도 계속 보냅니다."
     }
   },
   "Automations": {

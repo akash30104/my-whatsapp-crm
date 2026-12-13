@@ -1168,7 +1168,7 @@
       "nameHint": "Escreva '{name}' onde deve ir o nome do cliente.",
       "preview": "Prévia",
       "next": "Próximo: escolher pessoas",
-      "preparing": "Preparando a lista…",
+      "preparing": "Preparando o envio…",
       "noRecipients": "Ninguém corresponde a este público.",
       "tooMany": "São {count} pessoas. Até {max} por mensagem em massa — divida a lista.",
       "confirm": "Enviar esta mensagem para {count} pessoas? Leva cerca de {minutes} minutos. Você pode fechar esta página; o envio continua.",
@@ -1194,7 +1194,11 @@
       "pasteCount": "{count, plural, =0 {Nenhum número ainda} =1 {1 número pronto} other {# números prontos}}",
       "pasteDuplicates": "{count} repetidos removidos",
       "pasteInvalid": "{count} inválidos",
-      "sendNow": "Enviar para {count}"
+      "sendNow": "Enviar para {count}",
+      "liveTitle": "Enviando \"{name}\"…",
+      "liveCount": "{done} de {total} concluídos",
+      "liveLeft": "faltam cerca de {minutes} min",
+      "liveHint": "Você pode fechar esta página; o envio continua."
     }
   },
   "Automations": {

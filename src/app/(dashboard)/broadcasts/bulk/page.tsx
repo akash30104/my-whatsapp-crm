@@ -78,7 +78,7 @@ export default function BulkMessagePage() {
   // Live progress while something is sending.
   useEffect(() => {
     if (!sends.some((s) => s.status === 'sending')) return;
-    const timer = setInterval(() => void loadSends(), 5000);
+    const timer = setInterval(() => void loadSends(), 3000);
     return () => clearInterval(timer);
   }, [sends, loadSends]);
 
@@ -162,12 +162,46 @@ export default function BulkMessagePage() {
         <AlertDescription className="text-xs text-muted-foreground">{t('risk')}</AlertDescription>
       </Alert>
 
+      {/* Big "sending" screen while a bulk message is going out. */}
+      {sends
+        .filter((s) => s.status === 'sending')
+        .map((s) => {
+          const done = s.sent_count + s.failed_count;
+          const pct = s.total_recipients ? Math.round((done / s.total_recipients) * 100) : 0;
+          const minutesLeft = Math.max(1, Math.ceil(((s.total_recipients - done) * 9) / 60));
+          return (
+            <div key={`live-${s.id}`} className="space-y-4 rounded-xl border-2 border-primary/40 bg-primary/5 p-6 text-center">
+              <Loader2 className="mx-auto h-10 w-10 animate-spin text-primary" />
+              <div>
+                <p className="text-lg font-semibold text-foreground">{t('liveTitle', { name: s.name })}</p>
+                <p className="text-sm text-muted-foreground">
+                  {t('liveCount', { done, total: s.total_recipients })} · {t('liveLeft', { minutes: minutesLeft })}
+                </p>
+              </div>
+              <div className="h-3 overflow-hidden rounded-full bg-muted">
+                <div className="h-full bg-primary transition-all duration-700" style={{ width: `${Math.max(pct, 2)}%` }} />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {t('progress', { sent: s.sent_count, failed: s.failed_count, total: s.total_recipients })} · {t('liveHint')}
+              </p>
+              <Button variant="outline" size="sm" onClick={() => act(s.id, 'cancel')}>
+                <Pause className="mr-1 h-3 w-3" /> {t('stop')}
+              </Button>
+            </div>
+          );
+        })}
+
       {numbers.length === 0 ? (
         <div className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
           {t('noNumbers')}{' '}
           <button className="text-primary underline" onClick={() => router.push('/settings?tab=whatsapp')}>
             {t('openSettings')}
           </button>
+        </div>
+      ) : sending ? (
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card p-10 text-center">
+          <Loader2 className="h-10 w-10 animate-spin text-primary" />
+          <p className="font-medium text-foreground">{t('preparing')}</p>
         </div>
       ) : step === 'compose' ? (
         <div className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-6">
@@ -261,11 +295,6 @@ export default function BulkMessagePage() {
               onBack={() => setStep('compose')}
               onNext={() => void send()}
             />
-          )}
-          {sending && (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> {t('preparing')}
-            </p>
           )}
         </div>
       )}

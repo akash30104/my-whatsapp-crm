@@ -23,6 +23,8 @@ services:
         sync: false
       - key: NEXT_PUBLIC_APP_LOCALE
         value: en
+      - key: NEXT_PUBLIC_DEFAULT_COUNTRY_CODE
+        value: "91"
       - key: AUTOMATION_CRON_SECRET
         generateValue: true
       - key: WA_GATEWAY_SECRET

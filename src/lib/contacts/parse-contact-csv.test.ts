@@ -103,3 +103,45 @@ describe('parseContactCsv', () => {
     expect(parseContactCsv('\uFEFFphone,name,tags\n+5511999990000,Ana,"VIP, Lead"')).toEqual(expected);
   });
 });
+
+describe('parseContactCsv — real-world spreadsheets', () => {
+  it('finds the phone column under common header names', async () => {
+    const { parseContactCsv } = await import('./parse-contact-csv');
+    for (const header of ['Phone Number', 'Mobile No.', 'WhatsApp', 'Contact Number', 'MOBILE']) {
+      const { rows, hasPhoneColumn } = parseContactCsv(`Customer Name,${header}\nPriya,+919876543210\n`);
+      expect(hasPhoneColumn, header).toBe(true);
+      expect(rows[0]).toMatchObject({ phone: '+919876543210', name: 'Priya' });
+    }
+  });
+
+  it('guesses the phone column when the header is unusual', async () => {
+    const { parseContactCsv } = await import('./parse-contact-csv');
+    const { rows, hasPhoneColumn } = parseContactCsv('Lead,Details\nRavi,+919876543210\nAsha,+919812345678\n');
+    expect(hasPhoneColumn).toBe(true);
+    expect(rows.map((r) => r.phone)).toEqual(['+919876543210', '+919812345678']);
+  });
+
+  it('reads a file with no header row', async () => {
+    const { parseContactCsv } = await import('./parse-contact-csv');
+    const { rows } = parseContactCsv('+919876543210\n+919812345678\n');
+    expect(rows.map((r) => r.phone)).toEqual(['+919876543210', '+919812345678']);
+  });
+
+  it('still reports a file with no phone numbers at all', async () => {
+    const { parseContactCsv } = await import('./parse-contact-csv');
+    expect(parseContactCsv('name,email\nPriya,p@x.com\n').hasPhoneColumn).toBe(false);
+  });
+});
+
+describe('applyDefaultCountryCode', () => {
+  it('adds the country code to national numbers only', async () => {
+    const { applyDefaultCountryCode } = await import('./parse-contact-csv');
+    expect(applyDefaultCountryCode('98765 43210', '91')).toBe('+919876543210');
+    expect(applyDefaultCountryCode('098765-43210', '91')).toBe('+919876543210');
+    expect(applyDefaultCountryCode('919876543210', '91')).toBe('+919876543210');
+    expect(applyDefaultCountryCode('00447700900123', '91')).toBe('+447700900123');
+    expect(applyDefaultCountryCode('+15550100123', '91')).toBe('+15550100123');
+    expect(applyDefaultCountryCode('12345', '91')).toBe('12345');
+    expect(applyDefaultCountryCode('9876543210', '')).toBe('9876543210');
+  });
+});

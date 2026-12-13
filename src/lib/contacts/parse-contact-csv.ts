@@ -46,6 +46,57 @@ export interface ParseContactCsvResult {
   hasCompanyColumn: boolean;
 }
 
+// Header spellings people actually use in spreadsheets, compared after
+// dropping case, spaces and punctuation ("Phone Number" → "phonenumber").
+const PHONE_HEADERS = new Set([
+  'phone', 'phonenumber', 'phoneno', 'phonenum', 'ph', 'mobile', 'mobileno',
+  'mobilenumber', 'mobilenum', 'mob', 'cell', 'cellphone', 'cellnumber',
+  'number', 'no', 'contact', 'contactno', 'contactnumber', 'whatsapp',
+  'whatsappno', 'whatsappnumber', 'wanumber', 'tel', 'telephone', 'msisdn',
+])
+const NAME_HEADERS = new Set([
+  'name', 'fullname', 'customername', 'contactname', 'clientname',
+  'firstname', 'leadname', 'customer', 'client',
+])
+
+function headerKey(header: string): string {
+  return header.toLowerCase().replace(/[^a-z0-9]/g, '')
+}
+
+/** A cell that looks like a phone number: 7-15 digits, optional +. */
+function looksLikePhone(value: string | undefined): boolean {
+  const compact = (value ?? '').replace(/["'\s().-]/g, '')
+  return /^\+?\d{7,15}$/.test(compact)
+}
+
+/**
+ * Country code to assume for numbers written without one (no leading
+ * `+`), from NEXT_PUBLIC_DEFAULT_COUNTRY_CODE (e.g. "91"). Unset keeps
+ * the strict behaviour: such numbers are reported as invalid (#586).
+ */
+export function defaultCountryCode(): string {
+  const raw = (process.env.NEXT_PUBLIC_DEFAULT_COUNTRY_CODE ?? '').replace(/\D/g, '')
+  return raw.length >= 1 && raw.length <= 3 ? raw : ''
+}
+
+/**
+ * Give a national-format number its country code, when one is set:
+ * "98765 43210" / "098765 43210" → "+919876543210", and a number that
+ * already starts with the code ("919876543210") just gets its "+".
+ * Anything else is returned unchanged for the normal validation.
+ */
+export function applyDefaultCountryCode(phone: string, code = defaultCountryCode()): string {
+  const trimmed = phone.trim()
+  if (!code || !trimmed || trimmed.startsWith('+')) return trimmed
+  let digits = trimmed.replace(/[\s().-]/g, '')
+  if (!/^\d+$/.test(digits)) return trimmed
+  if (digits.startsWith('00')) return `+${digits.slice(2)}`
+  if (digits.length === 10 + code.length && digits.startsWith(code)) return `+${digits}`
+  if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1)
+  if (digits.length === 10) return `+${code}${digits}`
+  return trimmed
+}
+
 export function parseContactCsv(text: string): ParseContactCsvResult {
   // Excel's "CSV UTF-8" starts with a byte-order mark, which would make the
   // first header "\ufeffphone" and hide the phone column.
@@ -63,8 +114,31 @@ export function parseContactCsv(text: string): ParseContactCsvResult {
   const headers = parseCsvLine(lines[0], delimiter).map((h) =>
     h.trim().toLowerCase().replace(/["']/g, '')
   );
+  const keys = headers.map(headerKey);
 
-  const phoneIdx = headers.indexOf('phone');
+  let phoneIdx = headers.indexOf('phone');
+  if (phoneIdx === -1) phoneIdx = keys.findIndex((k) => PHONE_HEADERS.has(k));
+  let dataStart = 1;
+  if (phoneIdx === -1) {
+    // No recognisable header: use the column whose cells mostly look
+    // like phone numbers. If the first line itself holds a number, the
+    // file has no header row at all.
+    const sample = lines.slice(0, 21).map((l) => parseCsvLine(l, delimiter));
+    const width = Math.max(...sample.map((r) => r.length));
+    let best = -1;
+    let bestHits = 0;
+    for (let c = 0; c < width; c++) {
+      const hits = sample.slice(1).filter((r) => looksLikePhone(r[c])).length;
+      if (hits > bestHits) {
+        best = c;
+        bestHits = hits;
+      }
+    }
+    if (best >= 0 && bestHits >= Math.ceil((sample.length - 1) / 2)) {
+      phoneIdx = best;
+      if (looksLikePhone(sample[0][best])) dataStart = 0;
+    }
+  }
   if (phoneIdx === -1) {
     return {
       rows: [],
@@ -74,14 +148,16 @@ export function parseContactCsv(text: string): ParseContactCsvResult {
     };
   }
 
-  const nameIdx = headers.indexOf('name');
+  let nameIdx = headers.indexOf('name');
+  if (nameIdx === -1) nameIdx = keys.findIndex((k) => NAME_HEADERS.has(k));
+  if (dataStart === 0) nameIdx = -1;
   const emailIdx = headers.indexOf('email');
   const companyIdx = headers.indexOf('company');
   const tagsIdx = headers.indexOf('tags');
 
   const rows: ParsedContactRow[] = [];
 
-  for (let i = 1; i < lines.length; i++) {
+  for (let i = dataStart; i < lines.length; i++) {
     const line = lines[i].trim();
     if (!line) continue;
 
@@ -92,7 +168,9 @@ export function parseContactCsv(text: string): ParseContactCsvResult {
     // it there means the import result can tell the user "N contacts
     // had no phone" instead of the row just vanishing with the total
     // row count silently short of what's actually in the file.
-    const phone = values[phoneIdx]?.replace(/["']/g, '').trim() ?? '';
+    const phone = applyDefaultCountryCode(
+      values[phoneIdx]?.replace(/["']/g, '').trim() ?? ''
+    );
 
     rows.push({
       phone,

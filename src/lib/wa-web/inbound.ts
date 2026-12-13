@@ -34,12 +34,12 @@ export async function sessionOwnerUserId(
   if (session.created_by) return session.created_by
   const { data } = await db
     .from('profiles')
-    .select('id')
+    .select('user_id')
     .eq('account_id', session.account_id)
     .eq('account_role', 'owner')
     .limit(1)
     .maybeSingle()
-  return data?.id ?? null
+  return data?.user_id ?? null
 }
 
 async function findOrCreateContact(
@@ -73,7 +73,7 @@ async function findOrCreateContact(
   return { contact: data, created: true }
 }
 
-async function findOrCreateConversation(
+export async function findOrCreateConversation(
   db: SupabaseClient,
   accountId: string,
   userId: string,

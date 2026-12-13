@@ -63,6 +63,8 @@ export interface BroadcastSendOutcome {
 
 interface UseBroadcastSendingReturn {
   createAndSendBroadcast: (payload: BroadcastPayload) => Promise<BroadcastSendOutcome>;
+  /** The audience's contacts (CSV rows are saved as contacts first). */
+  resolveAudience: (audience: AudienceConfig) => Promise<Contact[]>;
   isProcessing: boolean;
   progress: number;
 }
@@ -602,5 +604,5 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
     }
   }
 
-  return { createAndSendBroadcast, isProcessing, progress };
+  return { createAndSendBroadcast, resolveAudience, isProcessing, progress };
 }

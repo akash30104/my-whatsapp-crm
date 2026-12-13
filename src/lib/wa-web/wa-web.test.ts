@@ -123,3 +123,20 @@ describe('sendThroughLinkedNumber', () => {
     ).rejects.toThrow(/phone/)
   })
 })
+
+describe('bulk send helpers', () => {
+  it('fills in the name, or drops the placeholder cleanly', async () => {
+    const { personalize } = await import('./bulk')
+    expect(personalize('Hi {name}, offer today!', 'Priya')).toBe('Hi Priya, offer today!')
+    expect(personalize('Hi {{name}}!', ' Ravi ')).toBe('Hi Ravi!')
+    expect(personalize('Hi {name}, offer today!', null)).toBe('Hi, offer today!')
+    expect(personalize('{Name} – new stock', '')).toBe('– new stock')
+  })
+
+  it('waits 6–12 s between messages', async () => {
+    const { nextGapMs, MIN_GAP_MS, MAX_GAP_MS } = await import('./bulk')
+    expect(nextGapMs(() => 0)).toBe(MIN_GAP_MS)
+    expect(nextGapMs(() => 0.999999)).toBeLessThan(MAX_GAP_MS)
+    expect(MIN_GAP_MS).toBeGreaterThanOrEqual(6000)
+  })
+})

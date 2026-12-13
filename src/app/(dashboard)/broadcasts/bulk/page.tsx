@@ -1,0 +1,272 @@
+'use client';
+
+/**
+ * Broadcasts → Bulk message: plain text to many people through one of
+ * the account's QR-linked WhatsApp numbers. No Meta template needed.
+ * The server sends one message every 6–12 s (see src/lib/wa-web/bulk.ts).
+ */
+
+import { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
+import { useTranslations } from 'next-intl';
+import { AlertTriangle, ArrowLeft, Loader2, Pause, Play, Send, Square } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Step2SelectAudience } from '@/components/broadcasts/step2-select-audience';
+import { useBroadcastSending } from '@/hooks/use-broadcast-sending';
+import type { AudienceConfig } from '@/lib/broadcast-audience';
+
+type LinkedNumber = { id: string; label: string; phone: string | null; status: string };
+type BulkSend = {
+  id: string;
+  name: string;
+  status: 'sending' | 'paused' | 'sent' | 'failed' | 'cancelled';
+  total_recipients: number;
+  sent_count: number;
+  failed_count: number;
+  last_error: string | null;
+  created_at: string;
+};
+
+const MAX = 1000;
+const STATUS_CLASS: Record<BulkSend['status'], string> = {
+  sending: 'bg-amber-500/15 text-amber-500',
+  paused: 'bg-amber-500/15 text-amber-500',
+  sent: 'bg-emerald-500/15 text-emerald-500',
+  failed: 'bg-red-500/15 text-red-500',
+  cancelled: 'bg-muted text-muted-foreground',
+};
+
+export default function BulkMessagePage() {
+  const router = useRouter();
+  const t = useTranslations('Broadcasts.bulk');
+  const { resolveAudience } = useBroadcastSending();
+
+  const [numbers, setNumbers] = useState<LinkedNumber[]>([]);
+  const [sends, setSends] = useState<BulkSend[]>([]);
+  const [step, setStep] = useState<'compose' | 'audience'>('compose');
+  const [sessionId, setSessionId] = useState('');
+  const [name, setName] = useState('');
+  const [message, setMessage] = useState('');
+  const [audience, setAudience] = useState<AudienceConfig>({ type: 'csv' });
+  const [sending, setSending] = useState(false);
+
+  const loadSends = useCallback(async () => {
+    const res = await fetch('/api/wa-web/bulk', { cache: 'no-store' });
+    if (res.ok) setSends((await res.json()).sends ?? []);
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      const res = await fetch('/api/wa-web/sessions', { cache: 'no-store' });
+      if (!res.ok) return;
+      const list: LinkedNumber[] = (await res.json()).sessions ?? [];
+      setNumbers(list);
+      const firstOnline = list.find((n) => n.status === 'connected');
+      if (firstOnline) setSessionId((cur) => cur || firstOnline.id);
+    })();
+    void loadSends();
+  }, [loadSends]);
+
+  // Live progress while something is sending.
+  useEffect(() => {
+    if (!sends.some((s) => s.status === 'sending')) return;
+    const timer = setInterval(() => void loadSends(), 5000);
+    return () => clearInterval(timer);
+  }, [sends, loadSends]);
+
+  const canCompose = Boolean(sessionId && name.trim() && message.trim());
+
+  async function send() {
+    setSending(true);
+    try {
+      const contacts = await resolveAudience(audience);
+      if (contacts.length === 0) {
+        toast.error(t('noRecipients'));
+        return;
+      }
+      if (contacts.length > MAX) {
+        toast.error(t('tooMany', { max: MAX, count: contacts.length }));
+        return;
+      }
+      const minutes = Math.ceil((contacts.length * 9) / 60);
+      if (!window.confirm(t('confirm', { count: contacts.length, minutes }))) return;
+
+      const res = await fetch('/api/wa-web/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          session_id: sessionId,
+          name: name.trim(),
+          message: message.trim(),
+          contact_ids: contacts.map((c) => c.id),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(data.error || t('failed'));
+        return;
+      }
+      toast.success(t('started', { count: data.total }));
+      setStep('compose');
+      setName('');
+      setMessage('');
+      setAudience({ type: 'csv' });
+      await loadSends();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('failed'));
+    } finally {
+      setSending(false);
+    }
+  }
+
+  async function act(id: string, action: 'cancel' | 'resume') {
+    const res = await fetch(`/api/wa-web/bulk/${id}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) toast.error(data.error || t('failed'));
+    await loadSends();
+  }
+
+  const preview = message.replace(/\{\{?\s*name\s*\}?\}/gi, 'Priya');
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
+      <div className="flex items-center gap-3">
+        <Button variant="ghost" size="icon" onClick={() => router.push('/broadcasts')} aria-label={t('back')}>
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
+        <div>
+          <h1 className="text-2xl font-bold text-foreground">{t('title')}</h1>
+          <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
+        </div>
+      </div>
+
+      <Alert className="border-amber-600/40">
+        <AlertTriangle className="h-4 w-4 text-amber-500" />
+        <AlertDescription className="text-xs text-muted-foreground">{t('risk')}</AlertDescription>
+      </Alert>
+
+      {numbers.length === 0 ? (
+        <div className="rounded-xl border border-border bg-card p-6 text-sm text-muted-foreground">
+          {t('noNumbers')}{' '}
+          <button className="text-primary underline" onClick={() => router.push('/settings?tab=whatsapp')}>
+            {t('openSettings')}
+          </button>
+        </div>
+      ) : step === 'compose' ? (
+        <div className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-6">
+          <label className="block space-y-1">
+            <span className="text-sm font-medium text-foreground">{t('fromNumber')}</span>
+            <select
+              value={sessionId}
+              onChange={(e) => setSessionId(e.target.value)}
+              className="h-9 w-full rounded-md border border-border bg-muted px-3 text-sm text-foreground"
+            >
+              <option value="">{t('pickNumber')}</option>
+              {numbers.map((n) => (
+                <option key={n.id} value={n.id} disabled={n.status !== 'connected'}>
+                  {n.label}
+                  {n.phone ? ` (+${n.phone})` : ''}
+                  {n.status !== 'connected' ? ` — ${t('offline')}` : ''}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block space-y-1">
+            <span className="text-sm font-medium text-foreground">{t('name')}</span>
+            <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} placeholder={t('namePlaceholder')} />
+          </label>
+          <label className="block space-y-1">
+            <span className="text-sm font-medium text-foreground">{t('message')}</span>
+            <Textarea
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              maxLength={4096}
+              rows={6}
+              placeholder={t('messagePlaceholder')}
+            />
+            <span className="text-xs text-muted-foreground">{t('nameHint')}</span>
+          </label>
+          {message.trim() && (
+            <div className="rounded-lg bg-muted p-3 text-sm whitespace-pre-wrap text-foreground">
+              <p className="mb-1 text-xs text-muted-foreground">{t('preview')}</p>
+              {preview}
+            </div>
+          )}
+          <div className="flex justify-end">
+            <Button disabled={!canCompose} onClick={() => setStep('audience')}>
+              {t('next')}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <Step2SelectAudience
+            audience={audience}
+            onUpdate={setAudience}
+            onBack={() => setStep('compose')}
+            onNext={() => void send()}
+          />
+          {sending && (
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" /> {t('preparing')}
+            </p>
+          )}
+        </div>
+      )}
+
+      <div className="space-y-2">
+        <h2 className="text-sm font-semibold text-foreground">{t('history')}</h2>
+        {sends.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t('historyEmpty')}</p>
+        ) : (
+          <ul className="divide-y divide-border rounded-xl border border-border bg-card">
+            {sends.map((s) => {
+              const done = s.sent_count + s.failed_count;
+              const pct = s.total_recipients ? Math.round((done / s.total_recipients) * 100) : 0;
+              return (
+                <li key={s.id} className="space-y-2 p-3">
+                  <div className="flex items-center gap-2">
+                    <span className="min-w-0 flex-1 truncate font-medium text-foreground">{s.name}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-xs ${STATUS_CLASS[s.status]}`}>
+                      {t(`status.${s.status}`)}
+                    </span>
+                    {s.status === 'paused' && (
+                      <Button size="sm" variant="outline" onClick={() => act(s.id, 'resume')}>
+                        <Play className="mr-1 h-3 w-3" /> {t('resume')}
+                      </Button>
+                    )}
+                    {(s.status === 'sending' || s.status === 'paused') && (
+                      <Button size="sm" variant="ghost" onClick={() => act(s.id, 'cancel')}>
+                        {s.status === 'sending' ? <Pause className="mr-1 h-3 w-3" /> : <Square className="mr-1 h-3 w-3" />}
+                        {t('stop')}
+                      </Button>
+                    )}
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                    <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {t('progress', { sent: s.sent_count, failed: s.failed_count, total: s.total_recipients })}
+                    {s.last_error ? ` · ${s.last_error}` : ''}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+
+      <p className="flex items-center gap-1 text-xs text-muted-foreground">
+        <Send className="h-3 w-3" /> {t('pacing')}
+      </p>
+    </div>
+  );
+}

@@ -461,7 +461,7 @@ const CRON_SECRET = process.env.AUTOMATION_CRON_SECRET ?? ''
 if (process.env.RUN_CRM_CRON === '1' && CRON_SECRET) {
   const origin = new URL(WEBHOOK_URL).origin
   setInterval(() => {
-    for (const path of ['/api/automations/cron', '/api/flows/cron']) {
+    for (const path of ['/api/automations/cron', '/api/flows/cron', '/api/wa-web/bulk/cron']) {
       fetch(origin + path, {
         headers: { 'x-cron-secret': CRON_SECRET },
         signal: AbortSignal.timeout(55_000),

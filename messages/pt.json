@@ -350,7 +350,10 @@
       "noConversations": "Nenhuma conversa encontrada",
       "noMessagesYet": "Nenhuma mensagem ainda",
       "unknown": "Desconhecido",
-      "newMessage": "Nova mensagem"
+      "newMessage": "Nova mensagem",
+      "filterAllNumbers": "Todos os números",
+      "filterMetaNumber": "Número da Meta",
+      "viaNumber": "Via {label}"
     },
     "messageThread": {
       "backToConversations": "Voltar às conversas",

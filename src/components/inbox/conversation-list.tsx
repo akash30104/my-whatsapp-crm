@@ -142,6 +142,32 @@ export function ConversationList({
     // up on any events sent while the WS was disconnected or throttled.
   }, [resyncToken]);
 
+  // QR-linked numbers (Settings → WhatsApp), so each chat can show which
+  // of the account's numbers it came in on, and the list can be filtered
+  // by number. "meta" = chats on the Meta Cloud API number.
+  const [linkedNumbers, setLinkedNumbers] = useState<{ id: string; label: string }[]>([]);
+  const [selectedNumber, setSelectedNumber] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/wa-web/sessions", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as { sessions?: { id: string; label: string }[] };
+        if (!cancelled) setLinkedNumbers((data.sessions ?? []).map((s) => ({ id: s.id, label: s.label })));
+      } catch {
+        // Linked numbers are optional; the inbox works without them.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const numberLabels = useMemo(
+    () => new Map(linkedNumbers.map((n) => [n.id, n.label])),
+    [linkedNumbers],
+  );
+
   // Tag definitions for the filter picker — loaded once so labels/colours
   // stay stable regardless of which conversations happen to be loaded.
   useEffect(() => {
@@ -187,6 +213,14 @@ export function ConversationList({
       );
     }
 
+    if (selectedNumber !== null) {
+      result = result.filter((c) =>
+        selectedNumber === "meta"
+          ? !c.wa_web_session_id
+          : c.wa_web_session_id === selectedNumber
+      );
+    }
+
     if (search.trim()) {
       const q = search.toLowerCase();
       result = result.filter((c) => {
@@ -198,7 +232,7 @@ export function ConversationList({
     }
 
     return result;
-  }, [conversations, filter, now, search, selectedTagIds, selectedCompany]);
+  }, [conversations, filter, now, search, selectedTagIds, selectedCompany, selectedNumber]);
 
   const toggleTag = useCallback((id: string) => {
     setSelectedTagIds((prev) =>
@@ -288,6 +322,44 @@ export function ConversationList({
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
+
+          {linkedNumbers.length > 0 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className={cn(
+                  "inline-flex items-center justify-center h-7 gap-1 px-2 text-xs rounded-md hover:bg-muted",
+                  selectedNumber !== null
+                    ? "text-primary"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {selectedNumber === null
+                  ? t("filterAllNumbers")
+                  : selectedNumber === "meta"
+                    ? t("filterMetaNumber")
+                    : numberLabels.get(selectedNumber) ?? t("filterAllNumbers")}
+                <ChevronDown className="h-3 w-3" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="border-border bg-popover">
+                {[
+                  { value: null as string | null, label: t("filterAllNumbers") },
+                  ...linkedNumbers.map((n) => ({ value: n.id as string | null, label: n.label })),
+                  { value: "meta" as string | null, label: t("filterMetaNumber") },
+                ].map((opt) => (
+                  <DropdownMenuItem
+                    key={opt.value ?? "all"}
+                    onClick={() => setSelectedNumber(opt.value)}
+                    className={cn(
+                      "text-sm",
+                      selectedNumber === opt.value ? "text-primary" : "text-popover-foreground"
+                    )}
+                  >
+                    {opt.label}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
 
           {tags.length > 0 && (
             <DropdownMenu>
@@ -438,6 +510,11 @@ export function ConversationList({
                 key={conv.id}
                 conversation={conv}
                 isActive={conv.id === activeConversationId}
+                numberLabel={
+                  conv.wa_web_session_id
+                    ? numberLabels.get(conv.wa_web_session_id) ?? null
+                    : null
+                }
                 onSelect={handleSelect}
                 t={t}
               />
@@ -452,6 +529,8 @@ export function ConversationList({
 interface ConversationItemProps {
   conversation: Conversation;
   isActive: boolean;
+  /** Name of the linked WhatsApp number this chat came in on. */
+  numberLabel: string | null;
   onSelect: (conversation: Conversation) => void;
   t: ReturnType<typeof useTranslations>;
 }
@@ -459,6 +538,7 @@ interface ConversationItemProps {
 function ConversationItem({
   conversation,
   isActive,
+  numberLabel,
   onSelect,
   t,
 }: ConversationItemProps) {
@@ -507,6 +587,14 @@ function ConversationItem({
           </span>
           <span className="shrink-0 text-[10px] text-muted-foreground">{timeAgo}</span>
         </div>
+        {numberLabel && (
+          <span
+            className="mt-0.5 inline-block max-w-full truncate rounded bg-primary/10 px-1.5 py-px text-[10px] font-medium text-primary"
+            title={t("viaNumber", { label: numberLabel })}
+          >
+            {numberLabel}
+          </span>
+        )}
         <div className="mt-0.5 flex items-center justify-between gap-2">
           <p className="truncate text-xs text-muted-foreground">
             {conversation.last_message_text || t("noMessagesYet")}

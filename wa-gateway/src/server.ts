@@ -94,7 +94,10 @@ async function postEvent(event: Record<string, unknown>): Promise<void> {
         body,
         signal: AbortSignal.timeout(15_000),
       })
-      if (res.ok) return
+      if (res.ok) {
+        if (event.type === 'message') console.log('[gateway] message event delivered to CRM')
+        return
+      }
       if (res.status >= 400 && res.status < 500) {
         console.error(`[gateway] CRM rejected ${String(event.type)} event: HTTP ${res.status}`)
         return
@@ -166,7 +169,10 @@ async function handleMessage(s: Session, msg: WAMessage, upsertType: string): Pr
   if (key.fromMe && s.sentIds.has(key.id)) return
 
   const content = readableContent(msg.message as Record<string, unknown> | null)
-  if (!content) return
+  if (!content) {
+    console.log('[gateway] skipped: no readable content')
+    return
+  }
 
   const sentAt = toIso(msg.messageTimestamp)
   // Offline/backlog deliveries ("append") older than 2 days are history,

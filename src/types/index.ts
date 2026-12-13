@@ -198,6 +198,8 @@ export interface Conversation {
   ai_autoreply_disabled?: boolean;
   ai_reply_count?: number;
   ai_handoff_summary?: string | null;
+  /** QR-linked number this chat lives on (migration 072); null = Meta. */
+  wa_web_session_id?: string | null;
 }
 
 // ============================================================

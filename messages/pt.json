@@ -354,7 +354,7 @@
       "unknown": "Desconhecido",
       "newMessage": "Nova mensagem",
       "filterAllNumbers": "Todos os números",
-      "filterMetaNumber": "Número da Meta",
+      "filterMetaNumber": "Outras conversas (número Meta antigo)",
       "viaNumber": "Via {label}"
     },
     "messageThread": {

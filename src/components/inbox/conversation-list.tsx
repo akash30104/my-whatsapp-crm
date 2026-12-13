@@ -49,6 +49,13 @@ const STATUS_COLORS: Record<ConversationStatus, string> = {
 };
 
 
+/** "Number 2" alone is hard to recognise: add the WhatsApp name and last digits. */
+function numberName(n: { label: string; display_name?: string | null; phone?: string | null }): string {
+  const tail = n.phone ? `…${n.phone.slice(-4)}` : "";
+  const extra = /^Number \d+$/.test(n.label) && n.display_name ? n.display_name : "";
+  return [n.label, extra, tail].filter(Boolean).join(" · ");
+}
+
 export function ConversationList({
   activeConversationId,
   onSelect,
@@ -153,8 +160,10 @@ export function ConversationList({
       try {
         const res = await fetch("/api/wa-web/sessions", { cache: "no-store" });
         if (!res.ok) return;
-        const data = (await res.json()) as { sessions?: { id: string; label: string }[] };
-        if (!cancelled) setLinkedNumbers((data.sessions ?? []).map((s) => ({ id: s.id, label: s.label })));
+        const data = (await res.json()) as {
+          sessions?: { id: string; label: string; display_name?: string | null; phone?: string | null }[];
+        };
+        if (!cancelled) setLinkedNumbers((data.sessions ?? []).map((s) => ({ id: s.id, label: numberName(s) })));
       } catch {
         // Linked numbers are optional; the inbox works without them.
       }
@@ -344,7 +353,10 @@ export function ConversationList({
                 {[
                   { value: null as string | null, label: t("filterAllNumbers") },
                   ...linkedNumbers.map((n) => ({ value: n.id as string | null, label: n.label })),
-                  { value: "meta" as string | null, label: t("filterMetaNumber") },
+                  // Only when there are chats that are not on a linked number.
+                  ...(conversations.some((c) => !c.wa_web_session_id)
+                    ? [{ value: "meta" as string | null, label: t("filterMetaNumber") }]
+                    : []),
                 ].map((opt) => (
                   <DropdownMenuItem
                     key={opt.value ?? "all"}

@@ -354,7 +354,7 @@
       "unknown": "알 수 없음",
       "newMessage": "새 메시지",
       "filterAllNumbers": "모든 번호",
-      "filterMetaNumber": "Meta 번호",
+      "filterMetaNumber": "기타 대화(이전 Meta 번호)",
       "viaNumber": "{label} 경유"
     },
     "messageThread": {

@@ -354,7 +354,7 @@
       "unknown": "Unknown",
       "newMessage": "New message",
       "filterAllNumbers": "All numbers",
-      "filterMetaNumber": "Meta number",
+      "filterMetaNumber": "Other chats (old Meta number)",
       "viaNumber": "Via {label}"
     },
     "messageThread": {

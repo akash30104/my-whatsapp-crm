@@ -6,7 +6,7 @@
  * The server sends one message every 6–12 s (see src/lib/wa-web/bulk.ts).
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
@@ -18,6 +18,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Step2SelectAudience } from '@/components/broadcasts/step2-select-audience';
 import { useBroadcastSending } from '@/hooks/use-broadcast-sending';
 import type { AudienceConfig } from '@/lib/broadcast-audience';
+import { parsePastedNumbers } from '@/lib/contacts/parse-pasted-numbers';
 
 type LinkedNumber = { id: string; label: string; phone: string | null; status: string };
 type BulkSend = {
@@ -52,6 +53,9 @@ export default function BulkMessagePage() {
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
   const [audience, setAudience] = useState<AudienceConfig>({ type: 'csv' });
+  const [audienceMode, setAudienceMode] = useState<'paste' | 'list'>('paste');
+  const [pasted, setPasted] = useState('');
+  const pastedResult = useMemo(() => parsePastedNumbers(pasted), [pasted]);
   const [sending, setSending] = useState(false);
 
   const loadSends = useCallback(async () => {
@@ -83,7 +87,11 @@ export default function BulkMessagePage() {
   async function send() {
     setSending(true);
     try {
-      const contacts = await resolveAudience(audience);
+      // Pasted numbers go through the same path as a CSV upload: unknown
+      // numbers become contacts, known ones are reused.
+      const target: AudienceConfig =
+        audienceMode === 'paste' ? { type: 'csv', csvContacts: pastedResult.contacts } : audience;
+      const contacts = await resolveAudience(target);
       if (contacts.length === 0) {
         toast.error(t('noRecipients'));
         return;
@@ -115,6 +123,7 @@ export default function BulkMessagePage() {
       setName('');
       setMessage('');
       setAudience({ type: 'csv' });
+      setPasted('');
       await loadSends();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('failed'));
@@ -208,12 +217,51 @@ export default function BulkMessagePage() {
         </div>
       ) : (
         <div className="space-y-3">
-          <Step2SelectAudience
-            audience={audience}
-            onUpdate={setAudience}
-            onBack={() => setStep('compose')}
-            onNext={() => void send()}
-          />
+          <div className="flex gap-2">
+            {(['paste', 'list'] as const).map((m) => (
+              <button
+                key={m}
+                onClick={() => setAudienceMode(m)}
+                className={`rounded-full px-3 py-1 text-sm ${audienceMode === m ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
+              >
+                {m === 'paste' ? t('pasteMode') : t('listMode')}
+              </button>
+            ))}
+          </div>
+          {audienceMode === 'paste' ? (
+            <div className="space-y-3 rounded-xl border border-border bg-card p-4 sm:p-6">
+              <label className="block space-y-1">
+                <span className="text-sm font-medium text-foreground">{t('pasteLabel')}</span>
+                <Textarea
+                  value={pasted}
+                  onChange={(e) => setPasted(e.target.value)}
+                  rows={10}
+                  placeholder={t('pastePlaceholder')}
+                  className="font-mono text-sm"
+                />
+              </label>
+              <p className="text-sm text-muted-foreground">
+                {t('pasteCount', { count: pastedResult.contacts.length })}
+                {pastedResult.duplicates > 0 ? ` · ${t('pasteDuplicates', { count: pastedResult.duplicates })}` : ''}
+                {pastedResult.invalid > 0 ? ` · ${t('pasteInvalid', { count: pastedResult.invalid })}` : ''}
+              </p>
+              <div className="flex justify-between">
+                <Button variant="outline" onClick={() => setStep('compose')}>
+                  {t('back')}
+                </Button>
+                <Button disabled={pastedResult.contacts.length === 0 || sending} onClick={() => void send()}>
+                  <Send className="mr-2 h-4 w-4" /> {t('sendNow', { count: pastedResult.contacts.length })}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <Step2SelectAudience
+              audience={audience}
+              onUpdate={setAudience}
+              onBack={() => setStep('compose')}
+              onNext={() => void send()}
+            />
+          )}
           {sending && (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin" /> {t('preparing')}

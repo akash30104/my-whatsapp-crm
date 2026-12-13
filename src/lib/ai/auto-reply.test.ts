@@ -208,7 +208,19 @@ describe('dispatchInboundToAiReply — eligibility gates', () => {
     expect(h.engineSendText).not.toHaveBeenCalled()
   })
 
-  it('skips when a human agent is assigned', async () => {
+  it('a greeting wakes the AI in an assigned, paused, capped chat', async () => {
+    h.state.conv = {
+      assigned_agent_id: 'agent-9',
+      ai_autoreply_disabled: true,
+      ai_reply_count: 99,
+    }
+    h.buildConversationContext.mockResolvedValue([{ role: 'user', content: 'Hi sir' }])
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).toHaveBeenCalled()
+  })
+
+  it('skips when a human agent is assigned (non-greeting message)', async () => {
+    h.buildConversationContext.mockResolvedValue([{ role: 'user', content: 'Driver vacancy' }])
     h.state.conv = {
       assigned_agent_id: 'agent-9',
       ai_autoreply_disabled: false,
@@ -219,7 +231,8 @@ describe('dispatchInboundToAiReply — eligibility gates', () => {
     expect(h.sendTypingIndicator).not.toHaveBeenCalled()
   })
 
-  it('skips when auto-reply was disabled on this conversation', async () => {
+  it('skips when auto-reply was disabled on this conversation (non-greeting message)', async () => {
+    h.buildConversationContext.mockResolvedValue([{ role: 'user', content: 'Driver vacancy' }])
     h.state.conv = {
       assigned_agent_id: null,
       ai_autoreply_disabled: true,
@@ -229,7 +242,8 @@ describe('dispatchInboundToAiReply — eligibility gates', () => {
     expect(h.engineSendText).not.toHaveBeenCalled()
   })
 
-  it('skips when the per-conversation cap is reached', async () => {
+  it('skips when the per-conversation cap is reached (non-greeting message)', async () => {
+    h.buildConversationContext.mockResolvedValue([{ role: 'user', content: 'Driver vacancy' }])
     h.state.conv = {
       assigned_agent_id: null,
       ai_autoreply_disabled: false,

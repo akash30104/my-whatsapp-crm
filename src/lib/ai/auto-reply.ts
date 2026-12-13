@@ -5,6 +5,7 @@ import { retrieveKnowledge } from './knowledge'
 import { generateReply } from './generate'
 import { buildSystemPrompt } from './defaults'
 import { buildHandoffSummary } from './handoff'
+import { isGreeting } from './greeting'
 import { logAiUsage } from './usage'
 import { latestUserMessage } from './query'
 import {
@@ -87,14 +88,31 @@ export async function dispatchInboundToAiReply(
       .eq('id', conversationId)
       .maybeSingle()
     if (convErr || !conv) return
-    if (conv.assigned_agent_id) return // a human owns this thread
-    if (conv.ai_autoreply_disabled) return // handed off / turned off here
-    // Cheap early-out; the authoritative cap check is the atomic claim
-    // below (this read can race a concurrent inbound).
-    if (conv.ai_reply_count >= config.autoReplyMaxPerConversation) return
 
     const messages = await buildConversationContext(db, conversationId)
     if (messages.length === 0) return
+
+    const blocked =
+      Boolean(conv.assigned_agent_id) || // a human owns this thread
+      conv.ai_autoreply_disabled || // handed off / turned off here
+      // Cheap early-out; the authoritative cap check is the atomic claim
+      // below (this read can race a concurrent inbound).
+      conv.ai_reply_count >= config.autoReplyMaxPerConversation
+    if (blocked) {
+      // Owner's choice: a customer's "hi" always gets the AI back.
+      // Un-assign, un-pause and reset the reply count for this chat.
+      if (!isGreeting(latestUserMessage(messages))) return
+      const { error: wakeErr } = await db
+        .from('conversations')
+        .update({
+          assigned_agent_id: null,
+          ai_autoreply_disabled: false,
+          ai_handoff_summary: null,
+          ai_reply_count: 0,
+        })
+        .eq('id', conversationId)
+      if (wakeErr) return
+    }
 
     // Account-wide throttle on the shared BYO key. The per-conversation
     // cap bounds one thread; this bounds a burst across many threads (a

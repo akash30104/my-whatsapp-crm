@@ -150,8 +150,13 @@ export function parseContactCsv(text: string): ParseContactCsvResult {
 
   let nameIdx = headers.indexOf('name');
   if (nameIdx === -1) nameIdx = keys.findIndex((k) => NAME_HEADERS.has(k));
-  if (dataStart === 0) nameIdx = -1;
-  const emailIdx = headers.indexOf('email');
+  let emailIdx = headers.indexOf('email');
+  if (dataStart === 0) {
+    // No header row: recognise the name and email columns by what's in them.
+    const sample = lines.slice(0, 21).map((l) => parseCsvLine(l, delimiter));
+    nameIdx = guessColumn(sample, phoneIdx, looksLikeName);
+    emailIdx = guessColumn(sample, phoneIdx, looksLikeEmail);
+  }
   const companyIdx = headers.indexOf('company');
   const tagsIdx = headers.indexOf('tags');
 
@@ -197,6 +202,31 @@ export function parseContactCsv(text: string): ParseContactCsvResult {
     hasTagsColumn: tagsIdx >= 0,
     hasCompanyColumn: companyIdx >= 0,
   };
+}
+
+function looksLikeEmail(cell: string | undefined): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((cell ?? '').replace(/["']/g, '').trim())
+}
+
+function looksLikeName(cell: string | undefined): boolean {
+  const v = (cell ?? '').replace(/["']/g, '').trim()
+  return v.length >= 2 && v.length <= 60 && /\p{L}/u.test(v) && !v.includes('@') && !/\d{4,}/.test(v)
+}
+
+/** The column (other than the phone one) where most sample cells pass `test`, or -1. */
+function guessColumn(sample: string[][], skip: number, test: (cell: string | undefined) => boolean): number {
+  const width = Math.max(...sample.map((r) => r.length))
+  let best = -1
+  let bestHits = 0
+  for (let c = 0; c < width; c++) {
+    if (c === skip) continue
+    const hits = sample.filter((r) => test(r[c])).length
+    if (hits > bestHits) {
+      best = c
+      bestHits = hits
+    }
+  }
+  return bestHits >= Math.ceil(sample.length / 2) ? best : -1
 }
 
 /**

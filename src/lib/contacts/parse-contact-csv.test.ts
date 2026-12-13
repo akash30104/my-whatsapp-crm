@@ -127,6 +127,20 @@ describe('parseContactCsv — real-world spreadsheets', () => {
     expect(rows.map((r) => r.phone)).toEqual(['+919876543210', '+919812345678']);
   });
 
+  it('picks up names and emails in a file with no header row', async () => {
+    const { parseContactCsv } = await import('./parse-contact-csv');
+    const text =
+      'priya@example.com,Priya S,+919876543210\r\n' +
+      'ravi.k@example.com,Ravi K ,+919876543211\r\n' +
+      'asha@example.com,Asha,+919812345678\r\n';
+    const { rows } = parseContactCsv(text);
+    expect(rows.map((r) => [r.phone, r.name, r.email])).toEqual([
+      ['+919876543210', 'Priya S', 'priya@example.com'],
+      ['+919876543211', 'Ravi K', 'ravi.k@example.com'],
+      ['+919812345678', 'Asha', 'asha@example.com'],
+    ]);
+  });
+
   it('still reports a file with no phone numbers at all', async () => {
     const { parseContactCsv } = await import('./parse-contact-csv');
     expect(parseContactCsv('name,email\nPriya,p@x.com\n').hasPhoneColumn).toBe(false);

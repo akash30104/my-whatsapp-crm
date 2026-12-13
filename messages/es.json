@@ -997,7 +997,11 @@
       "toastResumeStartedCapped": "Enviando a {count} destinatarios en segundo plano. Otros {remaining} necesitarán otra ejecución.",
       "toastResumeFailed": "No se pudo reanudar: {error}",
       "unknownError": "Error desconocido",
-      "unknownContact": "Desconocido"
+      "unknownContact": "Desconocido",
+      "cancelBroadcast": "Cancelar difusión",
+      "cancelConfirm": "¿Detener esta difusión? Quienes aún no la recibieron no recibirán el mensaje. Los mensajes ya enviados no se pueden recuperar.",
+      "toastCancelled": "Difusión cancelada. {count} mensajes en espera no se enviarán.",
+      "toastCancelFailed": "No se pudo cancelar: {error}"
     },
     "new": {
       "title": "Nueva difusión",
@@ -1182,7 +1186,15 @@
         "sent": "Hecho",
         "failed": "Falló",
         "cancelled": "Detenido"
-      }
+      },
+      "pasteMode": "Pegar números",
+      "listMode": "Contactos o archivo CSV",
+      "pasteLabel": "Pega los números de teléfono",
+      "pastePlaceholder": "Uno por línea o separados por comas. Puedes poner un nombre junto al número:\n98765 43210\nPriya 98123 45678\n+91 98111 22222 - Ravi",
+      "pasteCount": "{count, plural, =0 {Aún no hay números} =1 {1 número listo} other {# números listos}}",
+      "pasteDuplicates": "{count} repetidos quitados",
+      "pasteInvalid": "{count} no válidos",
+      "sendNow": "Enviar a {count}"
     }
   },
   "Automations": {

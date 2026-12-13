@@ -35,6 +35,7 @@ import {
   Trash2,
   PlayCircle,
   RotateCcw,
+  XCircle,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -163,6 +164,7 @@ export default function BroadcastDetailPage() {
   );
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const [deliveryInFlight, setDeliveryInFlight] = useState(false);
   const [resumingScope, setResumingScope] = useState<
     'pending' | 'failed' | null
@@ -285,6 +287,23 @@ export default function BroadcastDetailPage() {
     }
   }
 
+  async function handleCancel() {
+    if (!window.confirm(t('cancelConfirm'))) return;
+    setCancelling(true);
+    try {
+      const res = await fetch(`/api/whatsapp/broadcast/${broadcastId}/cancel`, { method: 'POST' });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(t('toastCancelFailed', { error: payload?.error || `HTTP ${res.status}` }));
+        return;
+      }
+      toast.success(t('toastCancelled', { count: payload.cancelled ?? 0 }));
+      await fetchData();
+    } finally {
+      setCancelling(false);
+    }
+  }
+
   async function handleDelete() {
     setDeleting(true);
     const supabase = createClient();
@@ -398,6 +417,19 @@ export default function BroadcastDetailPage() {
             </Button>
           </div>
         ) : (
+          <>
+          {(broadcast.status === 'sending' || broadcast.status === 'scheduled') && (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={cancelling}
+              onClick={() => void handleCancel()}
+              className="border-amber-500/40 bg-transparent text-amber-500 hover:bg-amber-500/10"
+            >
+              {cancelling ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <XCircle className="h-3.5 w-3.5" />}
+              {t('cancelBroadcast')}
+            </Button>
+          )}
           <Button
             variant="outline"
             size="sm"
@@ -413,6 +445,7 @@ export default function BroadcastDetailPage() {
             <Trash2 className="h-3.5 w-3.5" />
             {t('delete')}
           </Button>
+          </>
         )}
       </div>
 

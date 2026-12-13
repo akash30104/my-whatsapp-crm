@@ -270,6 +270,15 @@ export async function deliverBroadcast(
   plan: BroadcastPlan
 ): Promise<void> {
   for (const recipient of plan.planned) {
+    // Cancelled from the app (status no longer 'sending')? Stop here;
+    // the cancel already marked the remaining recipients.
+    const { data: current } = await db
+      .from('broadcasts')
+      .select('status')
+      .eq('id', plan.broadcastId)
+      .maybeSingle();
+    if (current && current.status !== 'sending') return;
+
     const variants = phoneVariants(recipient.phone);
     let sentMessageId: string | null = null;
     let lastError: string | null = null;

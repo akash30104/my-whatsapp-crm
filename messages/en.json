@@ -997,7 +997,11 @@
       "toastResumeStartedCapped": "Sending {count} recipients in the background. {remaining} more will need another run.",
       "toastResumeFailed": "Could not resume: {error}",
       "unknownError": "Unknown error",
-      "unknownContact": "Unknown"
+      "unknownContact": "Unknown",
+      "cancelBroadcast": "Cancel broadcast",
+      "cancelConfirm": "Stop this broadcast? People who have not got it yet will not be messaged. Messages already sent cannot be taken back.",
+      "toastCancelled": "Broadcast cancelled. {count} waiting messages will not be sent.",
+      "toastCancelFailed": "Could not cancel: {error}"
     },
     "new": {
       "title": "New Broadcast",
@@ -1182,7 +1186,15 @@
         "sent": "Done",
         "failed": "Failed",
         "cancelled": "Stopped"
-      }
+      },
+      "pasteMode": "Paste numbers",
+      "listMode": "Contacts or CSV file",
+      "pasteLabel": "Paste phone numbers",
+      "pastePlaceholder": "One per line, or separated by commas. A name can go next to the number:\n98765 43210\nPriya 98123 45678\n+91 98111 22222 - Ravi",
+      "pasteCount": "{count, plural, =0 {No numbers found yet} =1 {1 number ready} other {# numbers ready}}",
+      "pasteDuplicates": "{count} repeated removed",
+      "pasteInvalid": "{count} not valid",
+      "sendNow": "Send to {count}"
     }
   },
   "Automations": {

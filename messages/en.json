@@ -2095,7 +2095,7 @@
         "step2": "Tap Settings (or ⋮) → Linked devices → Link a device.",
         "step3": "Point the phone at this QR code.",
         "cancel": "Close",
-        "labelPlaceholder": "Name for the number, e.g. \"Sales – Priya\"",
+        "labelPlaceholder": "Name (optional), e.g. \"Sales – Priya\"",
         "add": "Link a number",
         "poweredBy": "Linked numbers use the open-source Baileys library (MIT licence).",
         "status": {

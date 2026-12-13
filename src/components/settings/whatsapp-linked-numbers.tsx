@@ -103,7 +103,6 @@ export function WhatsAppLinkedNumbers({ canEdit }: { canEdit: boolean }) {
   );
 
   async function addNumber() {
-    if (!label.trim()) return;
     setAdding(true);
     try {
       const res = await fetch('/api/wa-web/sessions', {
@@ -287,7 +286,7 @@ export function WhatsAppLinkedNumbers({ canEdit }: { canEdit: boolean }) {
                 if (e.key === 'Enter') void addNumber();
               }}
             />
-            <Button onClick={addNumber} disabled={adding || !label.trim() || !configured}>
+            <Button onClick={addNumber} disabled={adding || !configured}>
               {adding ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <QrCode className="mr-2 h-4 w-4" />}
               {t('add')}
             </Button>

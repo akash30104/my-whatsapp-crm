@@ -2095,7 +2095,7 @@
         "step2": "설정(또는 ⋮) → 연결된 기기 → 기기 연결을 누르세요.",
         "step3": "휴대폰을 이 QR 코드에 대세요.",
         "cancel": "닫기",
-        "labelPlaceholder": "번호 이름, 예: \"영업 – Priya\"",
+        "labelPlaceholder": "이름(선택), 예: \"영업 – Priya\"",
         "add": "번호 연결",
         "poweredBy": "연결된 번호는 오픈 소스 Baileys 라이브러리(MIT 라이선스)를 사용합니다.",
         "status": {

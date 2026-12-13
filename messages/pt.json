@@ -2095,7 +2095,7 @@
         "step2": "Toque em Configurações (ou ⋮) → Aparelhos conectados → Conectar um aparelho.",
         "step3": "Aponte o celular para este QR code.",
         "cancel": "Fechar",
-        "labelPlaceholder": "Nome do número, ex.: \"Vendas – Priya\"",
+        "labelPlaceholder": "Nome (opcional), ex.: \"Vendas – Priya\"",
         "add": "Vincular um número",
         "poweredBy": "Os números vinculados usam a biblioteca de código aberto Baileys (licença MIT).",
         "status": {

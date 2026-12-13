@@ -43,9 +43,9 @@ export async function POST(request: Request) {
     }
 
     const body = (await request.json().catch(() => ({}))) as { label?: unknown }
-    const label = typeof body.label === 'string' ? body.label.trim() : ''
-    if (!label || label.length > 60) {
-      return NextResponse.json({ error: 'Give the number a name (1-60 characters).' }, { status: 400 })
+    const typed = typeof body.label === 'string' ? body.label.trim() : ''
+    if (typed.length > 60) {
+      return NextResponse.json({ error: 'Keep the name under 60 characters.' }, { status: 400 })
     }
 
     const db = waWebAdmin()
@@ -59,6 +59,9 @@ export async function POST(request: Request) {
         { status: 400 }
       )
     }
+
+    // The name is optional: "Number 2", "Number 3"… until the user renames it.
+    const label = typed || `Number ${(count ?? 0) + 1}`
 
     const { data: session, error } = await db
       .from('wa_web_sessions')

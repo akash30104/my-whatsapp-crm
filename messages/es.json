@@ -25,6 +25,7 @@
     "contacts": "Contactos",
     "pipelines": "Pipelines",
     "broadcasts": "Difusiones",
+    "reminders": "Recordatorios",
     "automations": "Automatizaciones",
     "flows": "Flujos",
     "aiAgents": "Agentes de IA",
@@ -50,6 +51,7 @@
     "contacts": "Contactos",
     "pipelines": "Pipelines",
     "broadcasts": "Difusiones",
+    "reminders": "Recordatorios",
     "automations": "Automatizaciones",
     "settings": "Configuración",
     "openMenu": "Abrir menú",
@@ -3140,6 +3142,58 @@
       "pickNumber": "Esta cuenta de WhatsApp Business tiene {count} números. Elige un número en la ventana de Meta e inténtalo de nuevo.",
       "numberNotInWaba": "Ese número no pertenece a la cuenta de WhatsApp Business elegida.",
       "notCoexistence": "Este número no se conectó desde la app WhatsApp Business, así que no hay nada que copiar."
+    }
+  },
+  "Reminders": {
+    "title": "Recordatorios",
+    "subtitle": "Envía un mensaje de WhatsApp automáticamente a la hora que elijas, desde tu número vinculado.",
+    "noNumbers": "Primero vincula un número de WhatsApp y luego podrás programar recordatorios.",
+    "openSettings": "Abrir Ajustes → WhatsApp",
+    "newReminder": "Nuevo recordatorio",
+    "to": "Para",
+    "searchContact": "Busca un contacto por nombre o teléfono",
+    "noMatch": "No se encontró el contacto. Agrégalo primero en Contactos.",
+    "noName": "Sin nombre",
+    "changeContact": "Cambiar contacto",
+    "message": "Mensaje",
+    "messagePlaceholder": "Hola '{name}', te recordamos tu cita de mañana a las 10.",
+    "nameHint": "Escribe '{name}' para poner el nombre del cliente.",
+    "when": "Fecha y hora",
+    "repeat": "Repetir",
+    "fromNumber": "Enviar desde",
+    "offline": "sin conexión",
+    "numberOffline": "Este número no está conectado. El recordatorio se enviará cuando vuelva a conectarse (hasta un día tarde).",
+    "preview": "Vista previa",
+    "schedule": "Programar recordatorio",
+    "pickTime": "Elige una fecha y hora.",
+    "failed": "Algo salió mal. Inténtalo de nuevo.",
+    "saved": "Recordatorio programado para {when}.",
+    "confirmDelete": "¿Quitar este recordatorio de la lista?",
+    "cancel": "Cancelar",
+    "delete": "Quitar",
+    "loading": "Cargando…",
+    "emptyUpcoming": "Aún no hay recordatorios programados.",
+    "emptyDone": "Aún no se ha enviado nada.",
+    "nextAt": "Se envía {when} desde {number}",
+    "sentAt": "Enviado {when} desde {number}",
+    "dueWas": "Debía enviarse {when}",
+    "sentTimes": "enviado {count, plural, =1 {una vez} other {# veces}}",
+    "repeats": {
+      "none": "No se repite",
+      "daily": "Cada día",
+      "weekly": "Cada semana",
+      "monthly": "Cada mes"
+    },
+    "filters": {
+      "upcoming": "Próximos",
+      "done": "Enviados y pasados"
+    },
+    "status": {
+      "scheduled": "Programado",
+      "sending": "Enviando",
+      "sent": "Enviado",
+      "failed": "Falló",
+      "cancelled": "Cancelado"
     }
   }
 }

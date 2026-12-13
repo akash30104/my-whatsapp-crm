@@ -25,6 +25,7 @@
     "contacts": "연락처",
     "pipelines": "파이프라인",
     "broadcasts": "브로드캐스트",
+    "reminders": "리마인더",
     "automations": "자동화",
     "flows": "플로우",
     "aiAgents": "AI 에이전트",
@@ -50,6 +51,7 @@
     "contacts": "연락처",
     "pipelines": "파이프라인",
     "broadcasts": "브로드캐스트",
+    "reminders": "리마인더",
     "automations": "자동화",
     "settings": "설정",
     "openMenu": "메뉴 열기",
@@ -3140,6 +3142,58 @@
       "pickNumber": "이 WhatsApp Business 계정에는 전화번호가 {count}개 있습니다. Meta 창에서 번호 하나를 선택하고 다시 시도하세요.",
       "numberNotInWaba": "이 전화번호는 선택한 WhatsApp Business 계정에 속하지 않습니다.",
       "notCoexistence": "이 번호는 WhatsApp Business 앱에서 연결되지 않았으므로 복사할 내용이 없습니다."
+    }
+  },
+  "Reminders": {
+    "title": "리마인더",
+    "subtitle": "연결된 번호에서 원하는 시간에 WhatsApp 메시지를 자동으로 보냅니다.",
+    "noNumbers": "먼저 WhatsApp 번호를 연결하면 리마인더를 예약할 수 있습니다.",
+    "openSettings": "설정 → WhatsApp 열기",
+    "newReminder": "새 리마인더",
+    "to": "받는 사람",
+    "searchContact": "이름이나 전화번호로 연락처 검색",
+    "noMatch": "연락처를 찾을 수 없습니다. 먼저 연락처에 추가하세요.",
+    "noName": "이름 없음",
+    "changeContact": "연락처 변경",
+    "message": "메시지",
+    "messagePlaceholder": "'{name}'님, 내일 오전 10시 예약을 알려드립니다.",
+    "nameHint": "'{name}'을 쓰면 고객 이름이 들어갑니다.",
+    "when": "날짜와 시간",
+    "repeat": "반복",
+    "fromNumber": "보내는 번호",
+    "offline": "오프라인",
+    "numberOffline": "이 번호는 오프라인입니다. 다시 연결되면 리마인더가 전송됩니다(최대 하루 늦게).",
+    "preview": "미리보기",
+    "schedule": "리마인더 예약",
+    "pickTime": "날짜와 시간을 선택하세요.",
+    "failed": "문제가 발생했습니다. 다시 시도하세요.",
+    "saved": "{when}에 리마인더가 예약되었습니다.",
+    "confirmDelete": "이 리마인더를 목록에서 삭제할까요?",
+    "cancel": "취소",
+    "delete": "삭제",
+    "loading": "불러오는 중…",
+    "emptyUpcoming": "예약된 리마인더가 없습니다.",
+    "emptyDone": "아직 보낸 것이 없습니다.",
+    "nextAt": "{when}에 {number}에서 전송",
+    "sentAt": "{when}에 {number}에서 전송됨",
+    "dueWas": "{when} 예정이었음",
+    "sentTimes": "{count}회 전송됨",
+    "repeats": {
+      "none": "반복 안 함",
+      "daily": "매일",
+      "weekly": "매주",
+      "monthly": "매월"
+    },
+    "filters": {
+      "upcoming": "예정",
+      "done": "보냄 및 지난 항목"
+    },
+    "status": {
+      "scheduled": "예약됨",
+      "sending": "전송 중",
+      "sent": "전송됨",
+      "failed": "실패",
+      "cancelled": "취소됨"
     }
   }
 }

@@ -25,6 +25,7 @@
     "contacts": "Contacts",
     "pipelines": "Pipelines",
     "broadcasts": "Broadcasts",
+    "reminders": "Reminders",
     "automations": "Automations",
     "flows": "Flows",
     "aiAgents": "AI Agents",
@@ -50,6 +51,7 @@
     "contacts": "Contacts",
     "pipelines": "Pipelines",
     "broadcasts": "Broadcasts",
+    "reminders": "Reminders",
     "automations": "Automations",
     "settings": "Settings",
     "openMenu": "Open menu",
@@ -3140,6 +3142,58 @@
       "pickNumber": "This WhatsApp Business Account has {count} phone numbers. Pick one number in the Meta window and try again.",
       "numberNotInWaba": "That phone number is not part of the WhatsApp Business Account you picked.",
       "notCoexistence": "This number was not connected from the WhatsApp Business app, so there is nothing to copy."
+    }
+  },
+  "Reminders": {
+    "title": "Reminders",
+    "subtitle": "Send a WhatsApp message automatically at the time you choose, from your linked number.",
+    "noNumbers": "Link a WhatsApp number first, then you can schedule reminders.",
+    "openSettings": "Open Settings → WhatsApp",
+    "newReminder": "New reminder",
+    "to": "To",
+    "searchContact": "Search a contact by name or phone",
+    "noMatch": "No contact found. Add them in Contacts first.",
+    "noName": "No name",
+    "changeContact": "Change contact",
+    "message": "Message",
+    "messagePlaceholder": "Hi '{name}', this is a reminder about your appointment tomorrow at 10 AM.",
+    "nameHint": "Write '{name}' to put in the customer's name.",
+    "when": "Date and time",
+    "repeat": "Repeat",
+    "fromNumber": "Send from",
+    "offline": "offline",
+    "numberOffline": "This number is offline. The reminder will go out when it is connected again (up to a day late).",
+    "preview": "Preview",
+    "schedule": "Schedule reminder",
+    "pickTime": "Pick a date and time.",
+    "failed": "Something went wrong. Please try again.",
+    "saved": "Reminder scheduled for {when}.",
+    "confirmDelete": "Remove this reminder from the list?",
+    "cancel": "Cancel",
+    "delete": "Remove",
+    "loading": "Loading…",
+    "emptyUpcoming": "No reminders scheduled yet.",
+    "emptyDone": "Nothing sent yet.",
+    "nextAt": "Sends {when} from {number}",
+    "sentAt": "Sent {when} from {number}",
+    "dueWas": "Was due {when}",
+    "sentTimes": "sent {count, plural, =1 {once} other {# times}}",
+    "repeats": {
+      "none": "Doesn't repeat",
+      "daily": "Every day",
+      "weekly": "Every week",
+      "monthly": "Every month"
+    },
+    "filters": {
+      "upcoming": "Upcoming",
+      "done": "Sent & past"
+    },
+    "status": {
+      "scheduled": "Scheduled",
+      "sending": "Sending",
+      "sent": "Sent",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
     }
   }
 }

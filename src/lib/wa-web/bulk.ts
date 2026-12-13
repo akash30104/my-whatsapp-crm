@@ -30,6 +30,44 @@ export function nextGapMs(random = Math.random): number {
   return MIN_GAP_MS + Math.floor(random() * (MAX_GAP_MS - MIN_GAP_MS))
 }
 
+/**
+ * Put a message sent by the server (bulk, reminder) into the customer's
+ * chat on that linked number, so the team sees it in the Inbox.
+ */
+export async function recordOutboundInChat(
+  db: SupabaseClient,
+  args: {
+    accountId: string
+    ownerUserId: string
+    contactId: string
+    sessionId: string
+    senderId: string | null
+    text: string
+    waMessageId: string
+  },
+): Promise<void> {
+  const conv = await findOrCreateConversation(db, args.accountId, args.ownerUserId, args.contactId, args.sessionId)
+  if (!conv) return
+  await db.from('messages').upsert(
+    {
+      conversation_id: conv.conversation.id,
+      sender_type: 'agent',
+      sender_id: args.senderId,
+      content_type: 'text',
+      content_text: args.text,
+      message_id: args.waMessageId,
+      status: 'sent',
+      wa_web_session_id: args.sessionId,
+    },
+    { onConflict: 'conversation_id,message_id', ignoreDuplicates: true },
+  )
+  await db
+    .from('conversations')
+    .update({ last_message_text: args.text, last_message_at: new Date().toISOString() })
+    .eq('id', conv.conversation.id)
+    .eq('account_id', args.accountId)
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 async function takeLease(db: SupabaseClient, bulkId: string): Promise<boolean> {
@@ -115,27 +153,15 @@ export async function runBulkSend(db: SupabaseClient, bulkId: string): Promise<v
           .eq('id', r.id)
         // Show it in the customer's chat, on this number.
         if (r.contact_id && auditUser) {
-          const conv = await findOrCreateConversation(db, bulk.account_id, auditUser, r.contact_id, session.id)
-          if (conv) {
-            await db.from('messages').upsert(
-              {
-                conversation_id: conv.conversation.id,
-                sender_type: 'agent',
-                sender_id: bulk.created_by ?? null,
-                content_type: 'text',
-                content_text: text,
-                message_id: waId,
-                status: 'sent',
-                wa_web_session_id: session.id,
-              },
-              { onConflict: 'conversation_id,message_id', ignoreDuplicates: true },
-            )
-            await db
-              .from('conversations')
-              .update({ last_message_text: text, last_message_at: new Date().toISOString() })
-              .eq('id', conv.conversation.id)
-              .eq('account_id', bulk.account_id)
-          }
+          await recordOutboundInChat(db, {
+            accountId: bulk.account_id,
+            ownerUserId: auditUser,
+            contactId: r.contact_id,
+            sessionId: session.id,
+            senderId: bulk.created_by ?? null,
+            text,
+            waMessageId: waId,
+          })
         }
       } catch (err) {
         failed++

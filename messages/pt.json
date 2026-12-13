@@ -25,6 +25,7 @@
     "contacts": "Contatos",
     "pipelines": "Pipelines",
     "broadcasts": "Disparos",
+    "reminders": "Lembretes",
     "automations": "Automações",
     "flows": "Fluxos",
     "aiAgents": "Agentes de IA",
@@ -50,6 +51,7 @@
     "contacts": "Contatos",
     "pipelines": "Pipelines",
     "broadcasts": "Disparos",
+    "reminders": "Lembretes",
     "automations": "Automações",
     "settings": "Configurações",
     "openMenu": "Abrir menu",
@@ -3140,6 +3142,58 @@
       "pickNumber": "Esta conta do WhatsApp Business tem {count} números. Escolha um número na janela da Meta e tente novamente.",
       "numberNotInWaba": "Esse número não faz parte da conta do WhatsApp Business escolhida.",
       "notCoexistence": "Este número não foi conectado pelo app WhatsApp Business, então não há nada para copiar."
+    }
+  },
+  "Reminders": {
+    "title": "Lembretes",
+    "subtitle": "Envie uma mensagem de WhatsApp automaticamente no horário que você escolher, pelo seu número vinculado.",
+    "noNumbers": "Vincule primeiro um número de WhatsApp e depois agende lembretes.",
+    "openSettings": "Abrir Configurações → WhatsApp",
+    "newReminder": "Novo lembrete",
+    "to": "Para",
+    "searchContact": "Busque um contato por nome ou telefone",
+    "noMatch": "Contato não encontrado. Adicione-o primeiro em Contatos.",
+    "noName": "Sem nome",
+    "changeContact": "Trocar contato",
+    "message": "Mensagem",
+    "messagePlaceholder": "Olá '{name}', lembrete da sua consulta amanhã às 10h.",
+    "nameHint": "Escreva '{name}' para inserir o nome do cliente.",
+    "when": "Data e hora",
+    "repeat": "Repetir",
+    "fromNumber": "Enviar de",
+    "offline": "offline",
+    "numberOffline": "Este número está offline. O lembrete será enviado quando ele reconectar (até um dia de atraso).",
+    "preview": "Pré-visualização",
+    "schedule": "Agendar lembrete",
+    "pickTime": "Escolha uma data e hora.",
+    "failed": "Algo deu errado. Tente novamente.",
+    "saved": "Lembrete agendado para {when}.",
+    "confirmDelete": "Remover este lembrete da lista?",
+    "cancel": "Cancelar",
+    "delete": "Remover",
+    "loading": "Carregando…",
+    "emptyUpcoming": "Nenhum lembrete agendado ainda.",
+    "emptyDone": "Nada enviado ainda.",
+    "nextAt": "Envia {when} de {number}",
+    "sentAt": "Enviado {when} de {number}",
+    "dueWas": "Era para {when}",
+    "sentTimes": "enviado {count, plural, =1 {uma vez} other {# vezes}}",
+    "repeats": {
+      "none": "Não repete",
+      "daily": "Todo dia",
+      "weekly": "Toda semana",
+      "monthly": "Todo mês"
+    },
+    "filters": {
+      "upcoming": "Próximos",
+      "done": "Enviados e passados"
+    },
+    "status": {
+      "scheduled": "Agendado",
+      "sending": "Enviando",
+      "sent": "Enviado",
+      "failed": "Falhou",
+      "cancelled": "Cancelado"
     }
   }
 }

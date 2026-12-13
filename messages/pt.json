@@ -2029,6 +2029,39 @@
         "groupsNote": "Conversas em grupo não são copiadas (a Meta não oferece suporte).",
         "retrySync": "Começar a copiar contatos e conversas",
         "windowClosed": "O prazo de 24 horas para copiar conversas antigas terminou. Novas mensagens continuam chegando normalmente."
+      },
+      "linked": {
+        "title": "Números do WhatsApp vinculados",
+        "description": "Vincule números do app WhatsApp Business (seus e da equipe) escaneando um QR code. As conversas de todos os números aparecem em uma caixa de entrada, e as respostas saem pelo mesmo número. Grátis, sem aprovação da Meta.",
+        "riskNote": "Isto usa a conexão do WhatsApp Web, que o WhatsApp não permite oficialmente para software empresarial. O WhatsApp pode banir um número que envie spam ou mensagens em massa. Responda normalmente e evite envios em massa.",
+        "notConfigured": "O gateway do WhatsApp ainda não está configurado neste servidor (WA_GATEWAY_SECRET e o programa wa-gateway).",
+        "empty": "Nenhum número vinculado ainda.",
+        "notLinkedYet": "Ainda não vinculado",
+        "showQr": "Mostrar QR code",
+        "reconnect": "Reconectar",
+        "remove": "Remover",
+        "removeConfirm": "Desvincular \"{label}\" do CRM? As conversas continuam na caixa de entrada.",
+        "removed": "Número removido.",
+        "removeFailed": "Não foi possível remover o número.",
+        "addFailed": "Não foi possível adicionar o número.",
+        "reconnectFailed": "Não foi possível reconectar.",
+        "linkedToast": "Número vinculado! Novas conversas aparecerão na caixa de entrada.",
+        "qrExpired": "O QR code expirou. Clique em \"Mostrar QR code\" para tentar de novo.",
+        "qrAlt": "QR code para vincular o WhatsApp",
+        "step1": "Abra o WhatsApp no celular com este número.",
+        "step2": "Toque em Configurações (ou ⋮) → Aparelhos conectados → Conectar um aparelho.",
+        "step3": "Aponte o celular para este QR code.",
+        "cancel": "Fechar",
+        "labelPlaceholder": "Nome do número, ex.: \"Vendas – Priya\"",
+        "add": "Vincular um número",
+        "poweredBy": "Os números vinculados usam a biblioteca de código aberto Baileys (licença MIT).",
+        "status": {
+          "starting": "Iniciando…",
+          "qr": "Aguardando leitura",
+          "connected": "Conectado",
+          "disconnected": "Offline",
+          "logged_out": "Desvinculado"
+        }
       }
     },
     "sections": {

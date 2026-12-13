@@ -44,3 +44,7 @@ next-env.d.ts
 
 # supabase
 supabase/.temp/
+
+# WhatsApp gateway: dependencies and linked-number login files (secrets!)
+/wa-gateway/node_modules
+/wa-gateway/sessions

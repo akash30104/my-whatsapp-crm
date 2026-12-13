@@ -16,6 +16,7 @@ import {
   templateHeaderMediaUrl,
 } from '@/lib/whatsapp/template-body'
 import { supabaseAdmin } from './admin-client'
+import { loadLinkedSession, sendThroughLinkedNumber } from '@/lib/wa-web/channel'
 import { getT } from '@/lib/i18n/translate'
 
 const t = getT('LibErrors')
@@ -116,6 +117,31 @@ async function sendViaMeta(input: SendInput): Promise<{ whatsapp_message_id: str
   const db = supabaseAdmin()
 
   const recipient = await resolveEngineRecipient(db, input)
+
+  // Chat on a QR-linked number (e.g. the welcome message) → send through
+  // that number. Templates are Meta-only and are refused there.
+  const linked = await loadLinkedSession(db, input.accountId, recipient.waWebSessionId)
+  if (linked) {
+    const text = input.kind === 'text' ? input.text : undefined
+    const id = await sendThroughLinkedNumber(linked, {
+      phone: recipient.contact.phone,
+      messageType: input.kind,
+      text,
+    })
+    await persistBotMessage(db, {
+      accountId: input.accountId,
+      conversationId: input.conversationId,
+      row: {
+        content_type: 'text',
+        content_text: text ?? null,
+        message_id: id,
+        status: 'sent',
+        wa_web_session_id: linked.id,
+      },
+      lastMessageText: text ?? '',
+    })
+    return { whatsapp_message_id: id }
+  }
 
   const { data: config, error: configErr } = await db
     .from('whatsapp_config')

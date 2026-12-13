@@ -16,6 +16,7 @@ import {
   sendWithPhoneVariants,
 } from '@/lib/whatsapp/engine-send'
 import { supabaseAdmin } from './admin-client'
+import { loadLinkedSession, sendThroughLinkedNumber } from '@/lib/wa-web/channel'
 import { getT } from '@/lib/i18n/translate'
 
 const t = getT('LibErrors')
@@ -64,10 +65,32 @@ async function engineSendBase(
     row: Record<string, unknown>
     lastMessageText: string
   },
+  /** What to send when the chat lives on a QR-linked number (text/media only). */
+  linkedContent?: { messageType: string; text?: string; mediaUrl?: string; filename?: string },
 ): Promise<{ whatsapp_message_id: string }> {
   const db = supabaseAdmin()
 
   const recipient = await resolveEngineRecipient(db, args)
+
+  // Chat on a QR-linked number → reply through that number, not Meta.
+  const linked = await loadLinkedSession(db, args.accountId, recipient.waWebSessionId)
+  if (linked) {
+    const id = await sendThroughLinkedNumber(linked, {
+      phone: recipient.contact.phone,
+      messageType: linkedContent?.messageType ?? 'interactive',
+      text: linkedContent?.text,
+      mediaUrl: linkedContent?.mediaUrl,
+      filename: linkedContent?.filename,
+    })
+    const built = message(id)
+    await persistBotMessage(db, {
+      accountId: args.accountId,
+      conversationId: args.conversationId,
+      row: { ...built.row, wa_web_session_id: linked.id },
+      lastMessageText: built.lastMessageText,
+    })
+    return { whatsapp_message_id: id }
+  }
 
   const creds = await loadAccountMetaCredentials(db, args.accountId)
 
@@ -136,6 +159,7 @@ export async function engineSendText(
       },
       lastMessageText: args.text,
     }),
+    { messageType: 'text', text: args.text },
   )
 }
 
@@ -190,6 +214,7 @@ export async function engineSendMedia(
         lastMessageText: preview,
       }
     },
+    { messageType: args.kind, text: args.caption, mediaUrl: args.link, filename: args.filename },
   )
 }
 

@@ -44,6 +44,11 @@ import { resolveContactSendTarget } from '@/lib/whatsapp/wa-identity';
 import { applyPendingMessageStatuses } from '@/lib/whatsapp/message-status-sync';
 import type { MessageTemplate } from '@/types';
 import {
+  LinkedSendError,
+  loadLinkedSession,
+  sendThroughLinkedNumber,
+} from '@/lib/wa-web/channel';
+import {
   resolveTemplateRow,
   templateBodyParams,
   templateContentText,
@@ -257,6 +262,65 @@ export async function sendMessageToConversation(
   const sendTarget = resolvedTarget.target;
   const hasValidPhone = resolvedTarget.isPhone;
   const sanitizedPhone = hasValidPhone ? sendTarget : '';
+
+  // Chats on a QR-linked number are answered through that number (the
+  // wa-gateway), not Meta — see src/lib/wa-web/channel.ts.
+  const linked = await loadLinkedSession(
+    supabaseAdmin(),
+    accountId,
+    conversation.wa_web_session_id
+  );
+  if (linked) {
+    let linkedMessageId: string;
+    try {
+      linkedMessageId = await sendThroughLinkedNumber(linked, {
+        phone: hasValidPhone ? sanitizedPhone : null,
+        messageType,
+        text: contentText,
+        mediaUrl,
+        filename,
+      });
+    } catch (err) {
+      if (err instanceof LinkedSendError) {
+        throw new SendMessageError('linked_number_error', err.message, err.status);
+      }
+      throw err;
+    }
+    const { data: linkedRecord, error: linkedInsertError } = await db
+      .from('messages')
+      .insert({
+        conversation_id: conversationId,
+        sender_type: 'agent',
+        sender_id: senderId ?? null,
+        content_type: messageType,
+        content_text: contentText ?? null,
+        media_url: mediaUrl || null,
+        message_id: linkedMessageId,
+        status: 'sent',
+        reply_to_message_id: replyToMessageId || null,
+        wa_web_session_id: linked.id,
+      })
+      .select()
+      .single();
+    if (linkedInsertError) {
+      throw new SendMessageError(
+        'db_error',
+        `Message sent but failed to save to DB: ${linkedInsertError.message}`,
+        500
+      );
+    }
+    await db
+      .from('conversations')
+      .update({
+        last_message_text: contentText || `[${messageType}]`,
+        last_message_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', conversationId)
+      .eq('account_id', accountId);
+    await pauseActiveFlowRuns(accountId, contact.id);
+    return { messageId: linkedRecord.id, whatsappMessageId: linkedMessageId };
+  }
 
   // WhatsApp config, account-scoped.
   const { data: config, error: configError } = await db
@@ -530,6 +594,13 @@ export async function sendMessageToConversation(
 
   // Pause any active Flow run for this contact — the agent stepping in
   // is the strongest "yield, human is here" signal. Best-effort.
+  await pauseActiveFlowRuns(accountId, contact.id);
+
+  return { messageId: messageRecord.id, whatsappMessageId: waMessageId };
+}
+
+/** Pause any active Flow run for this contact. Best-effort, never throws. */
+async function pauseActiveFlowRuns(accountId: string, contactId: string): Promise<void> {
   try {
     const { error: pauseErr } = await supabaseAdmin()
       .from('flow_runs')
@@ -539,7 +610,7 @@ export async function sendMessageToConversation(
         end_reason: 'agent_replied',
       })
       .eq('account_id', accountId)
-      .eq('contact_id', contact.id)
+      .eq('contact_id', contactId)
       .eq('status', 'active');
     if (pauseErr) {
       console.error('[flows] pause-on-agent-send failed:', pauseErr.message);
@@ -550,6 +621,4 @@ export async function sendMessageToConversation(
       err instanceof Error ? err.message : err
     );
   }
-
-  return { messageId: messageRecord.id, whatsappMessageId: waMessageId };
 }

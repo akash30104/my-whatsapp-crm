@@ -2029,6 +2029,39 @@
         "groupsNote": "그룹 대화는 복사되지 않습니다(Meta에서 지원하지 않음).",
         "retrySync": "연락처와 대화 복사 시작",
         "windowClosed": "이전 대화를 복사할 수 있는 24시간이 지났습니다. 새 메시지는 계속 정상적으로 도착합니다."
+      },
+      "linked": {
+        "title": "연결된 WhatsApp 번호",
+        "description": "QR 코드를 스캔해 WhatsApp Business 앱 번호(본인 및 팀)를 연결하세요. 모든 연결된 번호의 대화가 하나의 받은편지함에 표시되고, 답장은 같은 번호로 전송됩니다. 무료이며 Meta 승인이 필요 없습니다.",
+        "riskNote": "이 기능은 WhatsApp Web 연결을 사용하며, WhatsApp은 비즈니스 소프트웨어에서의 사용을 공식적으로 허용하지 않습니다. 스팸이나 대량 메시지를 보내는 번호는 차단될 수 있습니다. 평소처럼 답장하고 대량 발송은 피하세요.",
+        "notConfigured": "이 서버에는 아직 WhatsApp 게이트웨이가 설정되지 않았습니다(WA_GATEWAY_SECRET 및 wa-gateway 프로그램).",
+        "empty": "아직 연결된 번호가 없습니다.",
+        "notLinkedYet": "아직 연결 안 됨",
+        "showQr": "QR 코드 보기",
+        "reconnect": "다시 연결",
+        "remove": "삭제",
+        "removeConfirm": "CRM에서 \"{label}\" 연결을 해제할까요? 대화는 받은편지함에 남습니다.",
+        "removed": "번호를 삭제했습니다.",
+        "removeFailed": "번호를 삭제하지 못했습니다.",
+        "addFailed": "번호를 추가하지 못했습니다.",
+        "reconnectFailed": "다시 연결하지 못했습니다.",
+        "linkedToast": "번호가 연결되었습니다! 새 대화가 받은편지함에 표시됩니다.",
+        "qrExpired": "QR 코드가 만료되었습니다. \"QR 코드 보기\"를 눌러 다시 시도하세요.",
+        "qrAlt": "WhatsApp 연결용 QR 코드",
+        "step1": "이 번호가 있는 휴대폰에서 WhatsApp을 여세요.",
+        "step2": "설정(또는 ⋮) → 연결된 기기 → 기기 연결을 누르세요.",
+        "step3": "휴대폰을 이 QR 코드에 대세요.",
+        "cancel": "닫기",
+        "labelPlaceholder": "번호 이름, 예: \"영업 – Priya\"",
+        "add": "번호 연결",
+        "poweredBy": "연결된 번호는 오픈 소스 Baileys 라이브러리(MIT 라이선스)를 사용합니다.",
+        "status": {
+          "starting": "시작 중…",
+          "qr": "스캔 대기 중",
+          "connected": "연결됨",
+          "disconnected": "오프라인",
+          "logged_out": "연결 해제됨"
+        }
       }
     },
     "sections": {

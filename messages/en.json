@@ -2029,6 +2029,39 @@
         "groupsNote": "Group chats are not copied (Meta does not support them).",
         "retrySync": "Start copying contacts and chats",
         "windowClosed": "The 24-hour window to copy old chats has passed. New messages still arrive normally."
+      },
+      "linked": {
+        "title": "Linked WhatsApp numbers",
+        "description": "Link your WhatsApp Business app numbers (and your team's) by scanning a QR code. Chats from every linked number appear in one inbox, and replies go out from the same number. Free, no Meta approval needed.",
+        "riskNote": "This uses the WhatsApp Web connection, which WhatsApp does not officially allow for business software. WhatsApp can ban a number that sends spam or bulk messages. Reply to customers normally and avoid mass messaging.",
+        "notConfigured": "The WhatsApp gateway is not set up on this server yet (WA_GATEWAY_SECRET and the wa-gateway program).",
+        "empty": "No linked numbers yet.",
+        "notLinkedYet": "Not linked yet",
+        "showQr": "Show QR code",
+        "reconnect": "Reconnect",
+        "remove": "Remove",
+        "removeConfirm": "Unlink \"{label}\" from the CRM? Its chats stay in the inbox.",
+        "removed": "Number removed.",
+        "removeFailed": "Could not remove the number.",
+        "addFailed": "Could not add the number.",
+        "reconnectFailed": "Could not reconnect.",
+        "linkedToast": "Number linked! New chats will appear in the inbox.",
+        "qrExpired": "The QR code expired. Click \"Show QR code\" to try again.",
+        "qrAlt": "QR code to link WhatsApp",
+        "step1": "Open WhatsApp on the phone with this number.",
+        "step2": "Tap Settings (or ⋮) → Linked devices → Link a device.",
+        "step3": "Point the phone at this QR code.",
+        "cancel": "Close",
+        "labelPlaceholder": "Name for the number, e.g. \"Sales – Priya\"",
+        "add": "Link a number",
+        "poweredBy": "Linked numbers use the open-source Baileys library (MIT licence).",
+        "status": {
+          "starting": "Starting…",
+          "qr": "Waiting for scan",
+          "connected": "Connected",
+          "disconnected": "Offline",
+          "logged_out": "Unlinked"
+        }
       }
     },
     "sections": {

@@ -34,10 +34,10 @@ export async function assertConversationInAccount(
   db: SupabaseClient,
   conversationId: string,
   accountId: string,
-): Promise<void> {
+): Promise<{ waWebSessionId: string | null }> {
   const { data, error } = await db
     .from('conversations')
-    .select('id')
+    .select('id, wa_web_session_id')
     .eq('id', conversationId)
     .eq('account_id', accountId)
     .maybeSingle()
@@ -47,4 +47,6 @@ export async function assertConversationInAccount(
   if (!data) {
     throw new Error(t('send.conversationNotFound'))
   }
+  // The QR-linked number this chat lives on, if any (migration 072).
+  return { waWebSessionId: (data as { wa_web_session_id?: string | null }).wa_web_session_id ?? null }
 }

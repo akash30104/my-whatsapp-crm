@@ -25,6 +25,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Switch } from '@/components/ui/switch';
 import { SettingsPanelHead } from './settings-panel-head';
 import { WhatsAppEmbeddedSignup } from './whatsapp-embedded-signup';
+import { WhatsAppLinkedNumbers } from './whatsapp-linked-numbers';
 import {
   Accordion,
   AccordionItem,
@@ -739,6 +740,9 @@ export function WhatsAppConfig() {
             )}
           </Alert>
         )}
+
+        {/* Numbers linked by QR code (wa-gateway) */}
+        <WhatsAppLinkedNumbers canEdit={canEditSettings} />
 
         {/* Connect with WhatsApp (Embedded Signup / Coexistence) */}
         <WhatsAppEmbeddedSignup

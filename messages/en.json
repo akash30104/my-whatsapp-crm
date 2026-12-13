@@ -1001,7 +1001,9 @@
       "cancelBroadcast": "Cancel broadcast",
       "cancelConfirm": "Stop this broadcast? People who have not got it yet will not be messaged. Messages already sent cannot be taken back.",
       "toastCancelled": "Broadcast cancelled. {count} waiting messages will not be sent.",
-      "toastCancelFailed": "Could not cancel: {error}"
+      "toastCancelFailed": "Could not cancel: {error}",
+      "cancelYes": "Yes, stop",
+      "cancelNo": "No"
     },
     "new": {
       "title": "New Broadcast",
@@ -1198,7 +1200,8 @@
       "liveTitle": "Sending \"{name}\"…",
       "liveCount": "{done} of {total} done",
       "liveLeft": "about {minutes} min left",
-      "liveHint": "You can close this page; it keeps sending."
+      "liveHint": "You can close this page; it keeps sending.",
+      "confirmYes": "Yes, send to {count}"
     }
   },
   "Automations": {
@@ -3185,7 +3188,7 @@
     "pickTime": "Pick a date and time.",
     "failed": "Something went wrong. Please try again.",
     "saved": "Reminder scheduled for {when}.",
-    "confirmDelete": "Remove this reminder from the list?",
+    "confirmDelete": "Remove?",
     "cancel": "Cancel",
     "delete": "Remove",
     "loading": "Loading…",

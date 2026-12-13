@@ -165,6 +165,7 @@ export default function BroadcastDetailPage() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [confirmCancel, setConfirmCancel] = useState(false);
   const [deliveryInFlight, setDeliveryInFlight] = useState(false);
   const [resumingScope, setResumingScope] = useState<
     'pending' | 'failed' | null
@@ -288,7 +289,7 @@ export default function BroadcastDetailPage() {
   }
 
   async function handleCancel() {
-    if (!window.confirm(t('cancelConfirm'))) return;
+    setConfirmCancel(false);
     setCancelling(true);
     try {
       const res = await fetch(`/api/whatsapp/broadcast/${broadcastId}/cancel`, { method: 'POST' });
@@ -418,12 +419,23 @@ export default function BroadcastDetailPage() {
           </div>
         ) : (
           <>
-          {(broadcast.status === 'sending' || broadcast.status === 'scheduled') && (
+          {confirmCancel && (
+            <div className="flex items-center gap-2 rounded-md border border-amber-500/40 px-2 py-1 text-xs text-amber-500">
+              <span className="max-w-xs">{t('cancelConfirm')}</span>
+              <Button size="sm" variant="ghost" className="h-7" onClick={() => setConfirmCancel(false)}>
+                {t('cancelNo')}
+              </Button>
+              <Button size="sm" className="h-7 bg-amber-600 text-white hover:bg-amber-700" onClick={() => void handleCancel()}>
+                {t('cancelYes')}
+              </Button>
+            </div>
+          )}
+          {!confirmCancel && (broadcast.status === 'sending' || broadcast.status === 'scheduled') && (
             <Button
               variant="outline"
               size="sm"
               disabled={cancelling}
-              onClick={() => void handleCancel()}
+              onClick={() => setConfirmCancel(true)}
               className="border-amber-500/40 bg-transparent text-amber-500 hover:bg-amber-500/10"
             >
               {cancelling ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <XCircle className="h-3.5 w-3.5" />}

@@ -1001,7 +1001,9 @@
       "cancelBroadcast": "브로드캐스트 취소",
       "cancelConfirm": "이 브로드캐스트를 중지할까요? 아직 받지 않은 사람에게는 보내지 않습니다. 이미 보낸 메시지는 되돌릴 수 없습니다.",
       "toastCancelled": "브로드캐스트가 취소되었습니다. 대기 중인 메시지 {count}개는 보내지 않습니다.",
-      "toastCancelFailed": "취소하지 못했습니다: {error}"
+      "toastCancelFailed": "취소하지 못했습니다: {error}",
+      "cancelYes": "예, 중지",
+      "cancelNo": "아니요"
     },
     "new": {
       "title": "새 브로드캐스트",
@@ -1198,7 +1200,8 @@
       "liveTitle": "\"{name}\" 보내는 중…",
       "liveCount": "{total}개 중 {done}개 완료",
       "liveLeft": "약 {minutes}분 남음",
-      "liveHint": "이 페이지를 닫아도 계속 보냅니다."
+      "liveHint": "이 페이지를 닫아도 계속 보냅니다.",
+      "confirmYes": "예, {count}명에게 보내기"
     }
   },
   "Automations": {
@@ -3185,7 +3188,7 @@
     "pickTime": "날짜와 시간을 선택하세요.",
     "failed": "문제가 발생했습니다. 다시 시도하세요.",
     "saved": "{when}에 리마인더가 예약되었습니다.",
-    "confirmDelete": "이 리마인더를 목록에서 삭제할까요?",
+    "confirmDelete": "삭제할까요?",
     "cancel": "취소",
     "delete": "삭제",
     "loading": "불러오는 중…",

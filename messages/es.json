@@ -1001,7 +1001,9 @@
       "cancelBroadcast": "Cancelar difusión",
       "cancelConfirm": "¿Detener esta difusión? Quienes aún no la recibieron no recibirán el mensaje. Los mensajes ya enviados no se pueden recuperar.",
       "toastCancelled": "Difusión cancelada. {count} mensajes en espera no se enviarán.",
-      "toastCancelFailed": "No se pudo cancelar: {error}"
+      "toastCancelFailed": "No se pudo cancelar: {error}",
+      "cancelYes": "Sí, detener",
+      "cancelNo": "No"
     },
     "new": {
       "title": "Nueva difusión",
@@ -1198,7 +1200,8 @@
       "liveTitle": "Enviando \"{name}\"…",
       "liveCount": "{done} de {total} listos",
       "liveLeft": "faltan unos {minutes} min",
-      "liveHint": "Puedes cerrar esta página; el envío continúa."
+      "liveHint": "Puedes cerrar esta página; el envío continúa.",
+      "confirmYes": "Sí, enviar a {count}"
     }
   },
   "Automations": {
@@ -3185,7 +3188,7 @@
     "pickTime": "Elige una fecha y hora.",
     "failed": "Algo salió mal. Inténtalo de nuevo.",
     "saved": "Recordatorio programado para {when}.",
-    "confirmDelete": "¿Quitar este recordatorio de la lista?",
+    "confirmDelete": "¿Eliminar?",
     "cancel": "Cancelar",
     "delete": "Quitar",
     "loading": "Cargando…",

@@ -1001,7 +1001,9 @@
       "cancelBroadcast": "Cancelar transmissão",
       "cancelConfirm": "Parar esta transmissão? Quem ainda não recebeu não receberá a mensagem. Mensagens já enviadas não podem ser desfeitas.",
       "toastCancelled": "Transmissão cancelada. {count} mensagens em espera não serão enviadas.",
-      "toastCancelFailed": "Não foi possível cancelar: {error}"
+      "toastCancelFailed": "Não foi possível cancelar: {error}",
+      "cancelYes": "Sim, parar",
+      "cancelNo": "Não"
     },
     "new": {
       "title": "Novo disparo",
@@ -1198,7 +1200,8 @@
       "liveTitle": "Enviando \"{name}\"…",
       "liveCount": "{done} de {total} concluídos",
       "liveLeft": "faltam cerca de {minutes} min",
-      "liveHint": "Você pode fechar esta página; o envio continua."
+      "liveHint": "Você pode fechar esta página; o envio continua.",
+      "confirmYes": "Sim, enviar para {count}"
     }
   },
   "Automations": {
@@ -3185,7 +3188,7 @@
     "pickTime": "Escolha uma data e hora.",
     "failed": "Algo deu errado. Tente novamente.",
     "saved": "Lembrete agendado para {when}.",
-    "confirmDelete": "Remover este lembrete da lista?",
+    "confirmDelete": "Remover?",
     "cancel": "Cancelar",
     "delete": "Remover",
     "loading": "Carregando…",

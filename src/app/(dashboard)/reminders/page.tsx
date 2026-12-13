@@ -64,6 +64,7 @@ export default function RemindersPage() {
 
   const [numbers, setNumbers] = useState<LinkedNumber[]>([]);
   const [reminders, setReminders] = useState<Reminder[]>([]);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [sessionId, setSessionId] = useState('');
   const [contact, setContact] = useState<ContactHit | null>(null);
@@ -182,7 +183,7 @@ export default function RemindersPage() {
   }
 
   async function remove(id: string) {
-    if (!window.confirm(t('confirmDelete'))) return;
+    setConfirmingId(null);
     const res = await fetch(`/api/wa-web/reminders/${id}`, { method: 'DELETE' });
     if (!res.ok) toast.error((await res.json().catch(() => ({}))).error || t('failed'));
     await loadReminders();
@@ -368,9 +369,15 @@ export default function RemindersPage() {
                     </Button>
                   )}
                   {r.status !== 'scheduled' && r.status !== 'sending' && (
-                    <Button size="icon" variant="ghost" onClick={() => void remove(r.id)} aria-label={t('delete')}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
+                    confirmingId === r.id ? (
+                      <Button size="sm" variant="destructive" onClick={() => void remove(r.id)}>
+                        {t('confirmDelete')}
+                      </Button>
+                    ) : (
+                      <Button size="icon" variant="ghost" onClick={() => setConfirmingId(r.id)} aria-label={t('delete')}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    )
                   )}
                 </div>
                 <p className="line-clamp-2 text-sm whitespace-pre-wrap text-muted-foreground">{r.message_text}</p>

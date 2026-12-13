@@ -57,6 +57,8 @@ export default function BulkMessagePage() {
   const [pasted, setPasted] = useState('');
   const pastedResult = useMemo(() => parsePastedNumbers(pasted), [pasted]);
   const [sending, setSending] = useState(false);
+  /** People resolved and waiting for the user's "Yes, send" (in-page, not a pop-up). */
+  const [pendingIds, setPendingIds] = useState<string[] | null>(null);
 
   const loadSends = useCallback(async () => {
     const res = await fetch('/api/wa-web/bulk', { cache: 'no-store' });
@@ -100,9 +102,19 @@ export default function BulkMessagePage() {
         toast.error(t('tooMany', { max: MAX, count: contacts.length }));
         return;
       }
-      const minutes = Math.ceil((contacts.length * 9) / 60);
-      if (!window.confirm(t('confirm', { count: contacts.length, minutes }))) return;
+      // Ask in the page: pop-up confirm() is blocked in some browsers.
+      setPendingIds(contacts.map((c) => c.id));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('failed'));
+    } finally {
+      setSending(false);
+    }
+  }
 
+  async function confirmSend() {
+    if (!pendingIds) return;
+    setSending(true);
+    try {
       const res = await fetch('/api/wa-web/bulk', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -110,7 +122,7 @@ export default function BulkMessagePage() {
           session_id: sessionId,
           name: name.trim(),
           message: message.trim(),
-          contact_ids: contacts.map((c) => c.id),
+          contact_ids: pendingIds,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -119,6 +131,7 @@ export default function BulkMessagePage() {
         return;
       }
       toast.success(t('started', { count: data.total }));
+      setPendingIds(null);
       setStep('compose');
       setName('');
       setMessage('');
@@ -202,6 +215,21 @@ export default function BulkMessagePage() {
         <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card p-10 text-center">
           <Loader2 className="h-10 w-10 animate-spin text-primary" />
           <p className="font-medium text-foreground">{t('preparing')}</p>
+        </div>
+      ) : pendingIds ? (
+        <div className="space-y-4 rounded-xl border-2 border-primary/40 bg-card p-6 text-center">
+          <Send className="mx-auto h-8 w-8 text-primary" />
+          <p className="font-medium text-foreground">
+            {t('confirm', { count: pendingIds.length, minutes: Math.max(1, Math.ceil((pendingIds.length * 9) / 60)) })}
+          </p>
+          <div className="flex justify-center gap-2">
+            <Button variant="outline" onClick={() => setPendingIds(null)}>
+              {t('back')}
+            </Button>
+            <Button onClick={() => void confirmSend()}>
+              <Send className="mr-2 h-4 w-4" /> {t('confirmYes', { count: pendingIds.length })}
+            </Button>
+          </div>
         </div>
       ) : step === 'compose' ? (
         <div className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-6">

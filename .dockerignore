@@ -15,3 +15,6 @@ docker-compose*.yml
 .vscode
 .idea
 coverage
+**/node_modules
+wa-gateway/sessions
+wa-gateway/.env

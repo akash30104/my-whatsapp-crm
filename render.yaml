@@ -1,0 +1,29 @@
+# Render Blueprint — one free web service running the CRM + WhatsApp gateway.
+# Secret values are typed into Render's dashboard when the Blueprint is
+# created (sync: false); they are never stored in this file.
+services:
+  - type: web
+    name: my-whatsapp-crm
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile.render
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: ENCRYPTION_KEY
+        sync: false
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      - key: NEXT_PUBLIC_APP_LOCALE
+        value: en
+      - key: AUTOMATION_CRON_SECRET
+        generateValue: true
+      - key: WA_GATEWAY_SECRET
+        generateValue: true

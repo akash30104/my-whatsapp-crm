@@ -18,17 +18,17 @@
  *
  * Env: WA_GATEWAY_SECRET (required), CRM_WEBHOOK_URL (required),
  *      WA_GATEWAY_PORT (3100), WA_GATEWAY_HOST (127.0.0.1),
- *      WA_GATEWAY_SESSIONS_DIR (./sessions)
+ *      WA_GATEWAY_SESSIONS_DIR (./sessions),
+ *      WA_GATEWAY_AUTH_STORE (files | supabase; supabase also needs
+ *      SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY), KEEP_AWAKE_URL (optional)
  */
 
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
-import { mkdir, readdir, rm, chmod } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { resolve } from 'node:path'
 import makeWASocket, {
   Browsers,
   DisconnectReason,
   fetchLatestBaileysVersion,
-  useMultiFileAuthState,
   type WAMessage,
   type WASocket,
 } from 'baileys'
@@ -47,6 +47,7 @@ import {
   sign,
   toIso,
 } from './protocol.ts'
+import { fileAuthStore, supabaseAuthStore, type AuthStore } from './auth-store.ts'
 
 const SECRET = process.env.WA_GATEWAY_SECRET ?? ''
 const WEBHOOK_URL = process.env.CRM_WEBHOOK_URL ?? ''
@@ -56,6 +57,21 @@ const SESSIONS_DIR = resolve(process.env.WA_GATEWAY_SESSIONS_DIR ?? './sessions'
 
 if (SECRET.length < 32 || !WEBHOOK_URL) {
   console.error('WA_GATEWAY_SECRET (32+ chars) and CRM_WEBHOOK_URL must be set.')
+  process.exit(1)
+}
+
+const AUTH_STORE: AuthStore =
+  process.env.WA_GATEWAY_AUTH_STORE === 'supabase'
+    ? supabaseAuthStore(
+        process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL ?? '',
+        process.env.SUPABASE_SERVICE_ROLE_KEY ?? '',
+      )
+    : fileAuthStore(SESSIONS_DIR)
+if (
+  AUTH_STORE.kind === 'supabase' &&
+  (!(process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL) || !process.env.SUPABASE_SERVICE_ROLE_KEY)
+) {
+  console.error('WA_GATEWAY_AUTH_STORE=supabase needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.')
   process.exit(1)
 }
 
@@ -123,10 +139,6 @@ function connectionEvent(s: Session) {
 // ------------------------------------------------------------------
 // Sessions
 // ------------------------------------------------------------------
-
-function sessionDir(id: string) {
-  return join(SESSIONS_DIR, id)
-}
 
 function getOrCreate(id: string): Session {
   let s = sessions.get(id)
@@ -209,10 +221,7 @@ async function startSession(id: string): Promise<Session> {
   s.status = 'starting'
   s.lastError = null
 
-  const dir = sessionDir(id)
-  await mkdir(dir, { recursive: true, mode: 0o700 })
-  await chmod(dir, 0o700)
-  const { state, saveCreds } = await useMultiFileAuthState(dir)
+  const { state, saveCreds } = await AUTH_STORE.open(id)
   let version: [number, number, number] | undefined
   try {
     version = (await fetchLatestBaileysVersion()).version
@@ -259,7 +268,7 @@ async function startSession(id: string): Promise<Session> {
           code === DisconnectReason.loggedOut
             ? 'The number was unlinked from the phone (Linked devices).'
             : 'Another WhatsApp Web session took over this link.'
-        if (code === DisconnectReason.loggedOut) await rm(dir, { recursive: true, force: true })
+        if (code === DisconnectReason.loggedOut) await AUTH_STORE.remove(id)
         connectionEvent(s)
         return
       }
@@ -307,7 +316,7 @@ async function logoutSession(id: string): Promise<void> {
     s.sock?.end(undefined)
     sessions.delete(id)
   }
-  await rm(sessionDir(id), { recursive: true, force: true })
+  await AUTH_STORE.remove(id)
 }
 
 function rememberSent(s: Session, id: string) {
@@ -437,15 +446,45 @@ const server = createServer(async (req, res) => {
 })
 
 // Resume every number that was linked before a restart.
-await mkdir(SESSIONS_DIR, { recursive: true, mode: 0o700 })
-for (const entry of await readdir(SESSIONS_DIR, { withFileTypes: true })) {
-  if (entry.isDirectory() && isValidSessionId(entry.name)) {
-    void startSession(entry.name).catch((err) => logger.error({ err }, 'resume failed'))
-  }
+for (const id of await AUTH_STORE.savedIds()) {
+  void startSession(id).catch((err) => logger.error({ err }, 'resume failed'))
+}
+
+// Free hosts (Render free) put a service to sleep after ~15 minutes
+// without incoming web traffic, which would take every linked number
+// offline. When KEEP_AWAKE_URL is set (the app's own public /api/health),
+// visit it every 10 minutes.
+// The CRM's scheduled jobs (delayed automations, Flow waits) need a call
+// every minute. When RUN_CRM_CRON=1 and AUTOMATION_CRON_SECRET is set,
+// the gateway does that on the same machine, next to the CRM.
+const CRON_SECRET = process.env.AUTOMATION_CRON_SECRET ?? ''
+if (process.env.RUN_CRM_CRON === '1' && CRON_SECRET) {
+  const origin = new URL(WEBHOOK_URL).origin
+  setInterval(() => {
+    for (const path of ['/api/automations/cron', '/api/flows/cron']) {
+      fetch(origin + path, {
+        headers: { 'x-cron-secret': CRON_SECRET },
+        signal: AbortSignal.timeout(55_000),
+      })
+        .then((res) => {
+          if (!res.ok) console.error(`[gateway] ${path} -> HTTP ${res.status}`)
+        })
+        .catch(() => {})
+    }
+  }, 60_000).unref()
+}
+
+const KEEP_AWAKE_URL = process.env.KEEP_AWAKE_URL ?? ''
+if (/^https:\/\//.test(KEEP_AWAKE_URL)) {
+  setInterval(() => {
+    fetch(KEEP_AWAKE_URL, { signal: AbortSignal.timeout(30_000) }).catch(() => {})
+  }, 10 * 60_000).unref()
 }
 
 server.listen(PORT, HOST, () => {
-  console.log(`[gateway] listening on http://${HOST}:${PORT} (sessions in ${SESSIONS_DIR})`)
+  console.log(
+    `[gateway] listening on http://${HOST}:${PORT} (logins in ${AUTH_STORE.kind === 'supabase' ? 'Supabase' : SESSIONS_DIR})`,
+  )
 })
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {

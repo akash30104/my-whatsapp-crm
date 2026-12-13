@@ -133,10 +133,11 @@ describe('bulk send helpers', () => {
     expect(personalize('{Name} – new stock', '')).toBe('– new stock')
   })
 
-  it('waits 6–12 s between messages', async () => {
+  it('waits about 30 s (25–35 s) between messages', async () => {
     const { nextGapMs, MIN_GAP_MS, MAX_GAP_MS } = await import('./bulk')
     expect(nextGapMs(() => 0)).toBe(MIN_GAP_MS)
     expect(nextGapMs(() => 0.999999)).toBeLessThan(MAX_GAP_MS)
-    expect(MIN_GAP_MS).toBeGreaterThanOrEqual(6000)
+    expect(MIN_GAP_MS).toBe(25_000)
+    expect(MAX_GAP_MS).toBe(35_000)
   })
 })

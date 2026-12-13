@@ -3,7 +3,7 @@
 /**
  * Broadcasts → Bulk message: plain text to many people through one of
  * the account's QR-linked WhatsApp numbers. No Meta template needed.
- * The server sends one message every 6–12 s (see src/lib/wa-web/bulk.ts).
+ * The server sends one message about every 30 s (25–35 s) (see src/lib/wa-web/bulk.ts).
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -181,7 +181,7 @@ export default function BulkMessagePage() {
         .map((s) => {
           const done = s.sent_count + s.failed_count;
           const pct = s.total_recipients ? Math.round((done / s.total_recipients) * 100) : 0;
-          const minutesLeft = Math.max(1, Math.ceil(((s.total_recipients - done) * 9) / 60));
+          const minutesLeft = Math.max(1, Math.ceil(((s.total_recipients - done) * 30) / 60));
           return (
             <div key={`live-${s.id}`} className="space-y-4 rounded-xl border-2 border-primary/40 bg-primary/5 p-6 text-center">
               <Loader2 className="mx-auto h-10 w-10 animate-spin text-primary" />
@@ -220,7 +220,7 @@ export default function BulkMessagePage() {
         <div className="space-y-4 rounded-xl border-2 border-primary/40 bg-card p-6 text-center">
           <Send className="mx-auto h-8 w-8 text-primary" />
           <p className="font-medium text-foreground">
-            {t('confirm', { count: pendingIds.length, minutes: Math.max(1, Math.ceil((pendingIds.length * 9) / 60)) })}
+            {t('confirm', { count: pendingIds.length, minutes: Math.max(1, Math.ceil((pendingIds.length * 30) / 60)) })}
           </p>
           <div className="flex justify-center gap-2">
             <Button variant="outline" onClick={() => setPendingIds(null)}>

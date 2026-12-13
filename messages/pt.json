@@ -1157,7 +1157,7 @@
       "title": "Mensagem em massa",
       "subtitle": "Envie uma mensagem de texto para muitas pessoas a partir de um dos seus números vinculados. Sem modelo.",
       "back": "Voltar",
-      "risk": "O WhatsApp pode banir números que enviam mensagens para muitas pessoas que não salvaram seu número ou nunca falaram com você. Envie só para clientes que conhecem você, mantenha listas pequenas e evite repetir o mesmo texto. As mensagens saem uma a uma, com 6–12 segundos de intervalo.",
+      "risk": "O WhatsApp pode banir números que enviam mensagens para muitas pessoas que não salvaram seu número ou nunca falaram com você. Envie só para clientes que conhecem você, mantenha listas pequenas e evite repetir o mesmo texto. As mensagens saem uma a uma, com 25–35 segundos de intervalo.",
       "noNumbers": "Vincule um número do WhatsApp primeiro.",
       "openSettings": "Abrir Configurações → WhatsApp",
       "fromNumber": "Enviar de",
@@ -1181,7 +1181,7 @@
       "resume": "Retomar",
       "stop": "Parar",
       "progress": "{sent} enviadas · {failed} falharam · {total} no total",
-      "pacing": "Uma mensagem a cada 6–12 segundos, como uma pessoa digitando, para proteger seu número.",
+      "pacing": "Uma mensagem a cada 25–35 segundos, como uma pessoa digitando, para proteger seu número.",
       "status": {
         "sending": "Enviando",
         "paused": "Pausada",

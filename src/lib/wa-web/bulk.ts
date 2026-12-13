@@ -6,15 +6,15 @@ import { findOrCreateConversation, sessionOwnerUserId } from './inbound'
  * Bulk text messages through a QR-linked number.
  *
  * WhatsApp bans numbers that blast messages, so sends are paced like a
- * person typing: one at a time, a random 6–12 s apart, and at most
+ * person typing: one at a time, a random 25–35 s apart (about 30 s), and at most
  * MAX_BULK_RECIPIENTS per send. One runner per send holds a short lease;
  * if the server restarts mid-send the lease lapses and the per-minute job
  * (/api/wa-web/bulk/cron) carries on from the next pending recipient.
  */
 
 export const MAX_BULK_RECIPIENTS = 1000
-export const MIN_GAP_MS = 6_000
-export const MAX_GAP_MS = 12_000
+export const MIN_GAP_MS = 25_000
+export const MAX_GAP_MS = 35_000
 const LEASE_MS = 2 * 60_000
 
 /** "Hi {name}" → "Hi Priya"; no name → the placeholder (and a space before it) drops out. */

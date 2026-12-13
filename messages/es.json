@@ -1157,7 +1157,7 @@
       "title": "Mensaje masivo",
       "subtitle": "Envía un mensaje de texto a muchas personas desde uno de tus números vinculados. Sin plantilla.",
       "back": "Volver",
-      "risk": "WhatsApp puede bloquear números que escriben a muchas personas que no guardaron tu número o nunca te escribieron. Envía solo a clientes que te conocen, usa listas pequeñas y evita repetir el mismo texto. Los mensajes salen uno a uno, con 6–12 segundos de separación.",
+      "risk": "WhatsApp puede bloquear números que escriben a muchas personas que no guardaron tu número o nunca te escribieron. Envía solo a clientes que te conocen, usa listas pequeñas y evita repetir el mismo texto. Los mensajes salen uno a uno, con 25–35 segundos de separación.",
       "noNumbers": "Primero vincula un número de WhatsApp.",
       "openSettings": "Abrir Ajustes → WhatsApp",
       "fromNumber": "Enviar desde",
@@ -1181,7 +1181,7 @@
       "resume": "Reanudar",
       "stop": "Detener",
       "progress": "{sent} enviados · {failed} fallidos · {total} en total",
-      "pacing": "Un mensaje cada 6–12 segundos, como una persona escribiendo, para proteger tu número.",
+      "pacing": "Un mensaje cada 25–35 segundos, como una persona escribiendo, para proteger tu número.",
       "status": {
         "sending": "Enviando",
         "paused": "En pausa",

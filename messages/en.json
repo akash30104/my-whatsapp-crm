@@ -1157,7 +1157,7 @@
       "title": "Bulk message",
       "subtitle": "Send a text message to many people from one of your linked WhatsApp numbers. No template needed.",
       "back": "Back",
-      "risk": "WhatsApp can ban numbers that message many people who did not save your number or never wrote to you. Send only to customers who know you, keep lists small, and avoid sending the same text again and again. Messages go out one by one, 6–12 seconds apart.",
+      "risk": "WhatsApp can ban numbers that message many people who did not save your number or never wrote to you. Send only to customers who know you, keep lists small, and avoid sending the same text again and again. Messages go out one by one, 25–35 seconds apart.",
       "noNumbers": "Link a WhatsApp number first.",
       "openSettings": "Open Settings → WhatsApp",
       "fromNumber": "Send from",
@@ -1181,7 +1181,7 @@
       "resume": "Resume",
       "stop": "Stop",
       "progress": "{sent} sent · {failed} failed · {total} total",
-      "pacing": "One message every 6–12 seconds, like a person typing, to protect your number.",
+      "pacing": "One message every 25–35 seconds, like a person typing, to protect your number.",
       "status": {
         "sending": "Sending",
         "paused": "Paused",

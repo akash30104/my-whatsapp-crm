@@ -323,6 +323,16 @@ export interface WhatsAppConfig {
    * inbound attachments expire. Migration 039.
    */
   mirror_inbound_media?: boolean;
+  /** How the number was connected (migration 071). */
+  onboarding_method?: 'manual' | 'embedded_signup' | 'coexistence';
+  /** Coexistence: when the WhatsApp Business app number was connected. */
+  coexistence_onboarded_at?: string | null;
+  contacts_sync_requested_at?: string | null;
+  history_sync_requested_at?: string | null;
+  /** 0-100 from the latest `history` webhook. */
+  history_sync_progress?: number | null;
+  /** Meta's reason when history sharing was declined or failed. */
+  history_sync_error?: string | null;
 }
 
 // Raw Meta status enum. We persist this verbatim from Meta (sync + webhook)

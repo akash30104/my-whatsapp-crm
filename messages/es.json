@@ -2005,7 +2005,31 @@
       "phoneNumberIdNotNumeric": "El Phone Number ID debe contener solo dígitos. Copia el id numérico desde Meta → WhatsApp → Configuración de la API, no el número de teléfono en sí.",
       "wabaIdNotNumeric": "El ID de la cuenta de WhatsApp Business debe contener solo dígitos. Cópialo desde Meta → WhatsApp → Configuración de la API.",
       "wabaSubscribed": "La cuenta de WhatsApp Business está suscrita a esta app: los webhooks entrantes pueden entregarse.",
-      "wabaNotSubscribed": "La cuenta de WhatsApp Business no está suscrita a esta app, así que Meta no entregará webhooks entrantes. Vuelve a ingresar el token de acceso y guarda de nuevo para suscribirla."
+      "wabaNotSubscribed": "La cuenta de WhatsApp Business no está suscrita a esta app, así que Meta no entregará webhooks entrantes. Vuelve a ingresar el token de acceso y guarda de nuevo para suscribirla.",
+      "embeddedSignup": {
+        "title": "Conectar con WhatsApp",
+        "description": "Inicia sesión con Meta y elige tu número. Sin IDs ni tokens que copiar.",
+        "connectApp": "Conectar mi número de la app WhatsApp Business",
+        "connectNew": "Conectar un número nuevo",
+        "appHint": "Tu número de la app WhatsApp Business sigue funcionando en el teléfono. Los chats de los últimos 6 meses, tus contactos y las respuestas que envías desde el teléfono también aparecen aquí.",
+        "notConfigured": "Conectar con WhatsApp aún no está configurado en este servidor. Un admin debe añadir META_EMBEDDED_SIGNUP_CONFIG_ID (y META_APP_ID, META_APP_SECRET). Puedes seguir usando el formulario manual de abajo.",
+        "connectFailed": "No se pudo conectar el número. Inténtalo de nuevo.",
+        "connectedCoexistence": "¡Conectado! La app del teléfono sigue funcionando y tus chats se están copiando.",
+        "connectedNew": "Número conectado.",
+        "syncPartial": "Conectado, pero la copia de chats no empezó: {reason}",
+        "cancelled": "Conexión cancelada.",
+        "metaError": "Meta informó un error: {message}",
+        "sdkFailed": "No se pudo abrir la ventana de inicio de sesión de Meta. Permite las ventanas emergentes e inténtalo de nuevo.",
+        "syncFailed": "No se pudo empezar a copiar los chats.",
+        "syncStarted": "Se empezó a copiar contactos y chats.",
+        "statusTitle": "Sincronización de la app WhatsApp Business",
+        "contactsStatus": "Contactos: {state, select, requested {copia solicitada} other {sin empezar}}",
+        "historyStatus": "Historial: {state, select, done {listo} running {copiando… {progress}%} other {sin empezar}}",
+        "historyError": "El historial no se compartió: {reason}",
+        "groupsNote": "Los chats de grupo no se copian (Meta no los admite).",
+        "retrySync": "Empezar a copiar contactos y chats",
+        "windowClosed": "Pasó el plazo de 24 horas para copiar chats antiguos. Los mensajes nuevos siguen llegando con normalidad."
+      }
     },
     "sections": {
       "overview": "Resumen",
@@ -3035,6 +3059,13 @@
       "submitFailed": "Error al enviar la plantilla.",
       "metaApiStatus": "Error de la API de Meta: {status}",
       "syncFailed": "Error al sincronizar las plantillas"
+    },
+    "embeddedSignup": {
+      "notConfigured": "Conectar con WhatsApp no está configurado en este servidor (se requieren META_APP_ID, META_APP_SECRET y META_EMBEDDED_SIGNUP_CONFIG_ID).",
+      "missingCode": "El inicio de sesión de Meta no devolvió un código. Inténtalo de nuevo.",
+      "pickNumber": "Esta cuenta de WhatsApp Business tiene {count} números. Elige un número en la ventana de Meta e inténtalo de nuevo.",
+      "numberNotInWaba": "Ese número no pertenece a la cuenta de WhatsApp Business elegida.",
+      "notCoexistence": "Este número no se conectó desde la app WhatsApp Business, así que no hay nada que copiar."
     }
   }
 }

@@ -2005,7 +2005,31 @@
       "phoneNumberIdNotNumeric": "전화번호 ID는 숫자만 포함해야 합니다. 전화번호가 아닌, Meta → WhatsApp → API 설정에 표시된 숫자 ID를 복사하세요.",
       "wabaIdNotNumeric": "WhatsApp 비즈니스 계정 ID는 숫자만 포함해야 합니다. Meta → WhatsApp → API 설정에서 복사하세요.",
       "wabaSubscribed": "WhatsApp 비즈니스 계정이 이 앱에 구독되어 있어 수신 웹훅을 받을 수 있습니다.",
-      "wabaNotSubscribed": "WhatsApp 비즈니스 계정이 이 앱에 구독되어 있지 않아 Meta가 수신 웹훅을 전달하지 않습니다. 액세스 토큰을 다시 입력하고 저장해 구독하세요."
+      "wabaNotSubscribed": "WhatsApp 비즈니스 계정이 이 앱에 구독되어 있지 않아 Meta가 수신 웹훅을 전달하지 않습니다. 액세스 토큰을 다시 입력하고 저장해 구독하세요.",
+      "embeddedSignup": {
+        "title": "WhatsApp으로 연결",
+        "description": "Meta로 로그인하고 번호를 선택하세요. ID나 토큰을 복사할 필요가 없습니다.",
+        "connectApp": "내 WhatsApp Business 앱 번호 연결",
+        "connectNew": "새 번호 연결",
+        "appHint": "WhatsApp Business 앱 번호는 휴대폰에서 계속 작동합니다. 최근 6개월 대화, 연락처, 휴대폰에서 보낸 답장도 여기에 표시됩니다.",
+        "notConfigured": "이 서버에는 아직 WhatsApp으로 연결이 설정되지 않았습니다. 관리자가 META_EMBEDDED_SIGNUP_CONFIG_ID(및 META_APP_ID, META_APP_SECRET)를 추가해야 합니다. 아래 수동 양식은 계속 사용할 수 있습니다.",
+        "connectFailed": "번호를 연결하지 못했습니다. 다시 시도하세요.",
+        "connectedCoexistence": "연결되었습니다! 휴대폰 앱은 계속 작동하며 대화를 복사하는 중입니다.",
+        "connectedNew": "번호가 연결되었습니다.",
+        "syncPartial": "연결되었지만 대화 복사가 시작되지 않았습니다: {reason}",
+        "cancelled": "연결이 취소되었습니다.",
+        "metaError": "Meta에서 오류를 보고했습니다: {message}",
+        "sdkFailed": "Meta 로그인 창을 열 수 없습니다. 팝업을 허용하고 다시 시도하세요.",
+        "syncFailed": "대화 복사를 시작하지 못했습니다.",
+        "syncStarted": "연락처와 대화 복사를 시작했습니다.",
+        "statusTitle": "WhatsApp Business 앱 동기화",
+        "contactsStatus": "연락처: {state, select, requested {복사 요청됨} other {시작 안 됨}}",
+        "historyStatus": "대화 기록: {state, select, done {완료} running {복사 중… {progress}%} other {시작 안 됨}}",
+        "historyError": "대화 기록이 공유되지 않았습니다: {reason}",
+        "groupsNote": "그룹 대화는 복사되지 않습니다(Meta에서 지원하지 않음).",
+        "retrySync": "연락처와 대화 복사 시작",
+        "windowClosed": "이전 대화를 복사할 수 있는 24시간이 지났습니다. 새 메시지는 계속 정상적으로 도착합니다."
+      }
     },
     "sections": {
       "overview": "개요",
@@ -3035,6 +3059,13 @@
       "submitFailed": "템플릿을 제출하지 못했습니다.",
       "metaApiStatus": "Meta API 오류: {status}",
       "syncFailed": "템플릿을 동기화하지 못했습니다"
+    },
+    "embeddedSignup": {
+      "notConfigured": "이 서버에는 WhatsApp으로 연결이 설정되지 않았습니다(META_APP_ID, META_APP_SECRET, META_EMBEDDED_SIGNUP_CONFIG_ID 필요).",
+      "missingCode": "Meta 로그인에서 코드를 받지 못했습니다. 다시 시도하세요.",
+      "pickNumber": "이 WhatsApp Business 계정에는 전화번호가 {count}개 있습니다. Meta 창에서 번호 하나를 선택하고 다시 시도하세요.",
+      "numberNotInWaba": "이 전화번호는 선택한 WhatsApp Business 계정에 속하지 않습니다.",
+      "notCoexistence": "이 번호는 WhatsApp Business 앱에서 연결되지 않았으므로 복사할 내용이 없습니다."
     }
   }
 }

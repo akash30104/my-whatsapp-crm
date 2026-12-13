@@ -327,6 +327,77 @@ export async function subscribeWabaToApp(
   }
 }
 
+// ============================================================
+// Embedded Signup + Coexistence
+// ============================================================
+
+export interface ExchangeSignupCodeArgs {
+  /** The `code` from FB.login's authResponse. Valid for about 5 minutes. */
+  code: string
+  appId: string
+  appSecret: string
+}
+
+/**
+ * Swap an Embedded Signup code for the business's access token
+ * (server-to-server; the app secret never leaves the server). Embedded
+ * Signup's code exchange takes no redirect_uri.
+ */
+export async function exchangeEmbeddedSignupCode(
+  args: ExchangeSignupCodeArgs
+): Promise<string> {
+  const { code, appId, appSecret } = args
+  const params = new URLSearchParams({
+    client_id: appId,
+    client_secret: appSecret,
+    code,
+  })
+  const response = await fetch(`${META_API_BASE}/oauth/access_token?${params.toString()}`)
+  if (!response.ok) {
+    await throwMetaError(response, `Meta API error: ${response.status}`)
+  }
+  const data = (await response.json()) as { access_token?: unknown }
+  if (typeof data.access_token !== 'string' || !data.access_token) {
+    throw new MetaApiError('Meta returned no access token for the signup code', {
+      httpStatus: 502,
+    })
+  }
+  return data.access_token
+}
+
+export type SmbAppSyncType = 'smb_app_state_sync' | 'history'
+
+export interface RequestSmbAppSyncArgs {
+  phoneNumberId: string
+  accessToken: string
+  /** smb_app_state_sync = contacts, history = past chats. */
+  syncType: SmbAppSyncType
+}
+
+/**
+ * Ask Meta to send a coexistence number's contacts or chat history to
+ * our webhook. Each sync type works once, within 24 hours of
+ * onboarding. Returns Meta's request_id (quote it to Meta support).
+ */
+export async function requestSmbAppSync(
+  args: RequestSmbAppSyncArgs
+): Promise<string | null> {
+  const { phoneNumberId, accessToken, syncType } = args
+  const response = await fetch(`${META_API_BASE}/${phoneNumberId}/smb_app_data`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ messaging_product: 'whatsapp', sync_type: syncType }),
+  })
+  if (!response.ok) {
+    await throwMetaError(response, `Meta API error: ${response.status}`)
+  }
+  const data = (await response.json().catch(() => ({}))) as { request_id?: unknown }
+  return typeof data.request_id === 'string' ? data.request_id : null
+}
+
 export interface ListWabaPhoneNumbersArgs {
   wabaId: string
   accessToken: string

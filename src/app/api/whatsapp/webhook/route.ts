@@ -37,6 +37,14 @@ import {
   isTemplateWebhookField,
 } from '@/lib/whatsapp/template-webhook'
 import { applyMessageStatus } from '@/lib/whatsapp/message-status-sync'
+import {
+  isCoexistenceWebhookField,
+  parseHistory,
+  parseMessageEchoes,
+  parseStateSync,
+  type CoexistenceWebhookField,
+  type SyncedMessage,
+} from '@/lib/whatsapp/coexistence'
 
 // The `after()` callback in POST runs within this route's max duration.
 // Inbound processing can fan out to per-media Meta verification calls, so
@@ -353,6 +361,15 @@ async function processWebhook(
         continue
       }
 
+      // WhatsApp Coexistence (number also on the WhatsApp Business app):
+      // messages sent from the phone app, past chat history and the
+      // app's contacts. Separate shapes, so they get their own handler
+      // and never reach the customer-message branch below.
+      if (isCoexistenceWebhookField(change.field)) {
+        await handleCoexistenceChange(change.field, change.value as unknown, signer)
+        continue
+      }
+
       const value = change.value
 
       // Handle status updates
@@ -437,6 +454,168 @@ async function processWebhook(
         )
       }
     }
+  }
+}
+
+// ============================================================
+// WhatsApp Coexistence
+// ============================================================
+
+interface CoexistenceConfigRow {
+  id: string
+  account_id: string
+  user_id: string
+  access_token: string
+  app_secret_binding?: string | null
+  history_sync_progress: number | null
+}
+
+/**
+ * The account a coexistence delivery belongs to, with the same safety
+ * checks as inbound messages: exactly one config for the number, and the
+ * delivery signed by that account's Meta app.
+ */
+async function resolveCoexistenceConfig(
+  phoneNumberId: string | undefined,
+  signer: WebhookSigner
+): Promise<CoexistenceConfigRow | null> {
+  if (!phoneNumberId) return null
+  const { data, error } = await supabaseAdmin()
+    .from('whatsapp_config')
+    .select('id, account_id, user_id, access_token, app_secret_binding, history_sync_progress')
+    .eq('phone_number_id', phoneNumberId)
+  if (error) {
+    console.error('[coexistence] config lookup failed:', phoneNumberId, error)
+    return null
+  }
+  if (!data || data.length !== 1) {
+    console.error(
+      `[coexistence] phone_number_id ${phoneNumberId} matched ${data?.length ?? 0} configs; delivery skipped`
+    )
+    return null
+  }
+  const config = data[0] as CoexistenceConfigRow
+  if (!(await isSignedByAccountApp(supabaseAdmin(), config, signer))) return null
+  return config
+}
+
+async function handleCoexistenceChange(
+  field: CoexistenceWebhookField,
+  value: unknown,
+  signer: WebhookSigner
+) {
+  const phoneNumberId = (value as { metadata?: { phone_number_id?: string } } | null)
+    ?.metadata?.phone_number_id
+  const config = await resolveCoexistenceConfig(phoneNumberId, signer)
+  if (!config) return
+
+  if (field === 'smb_message_echoes') {
+    for (const message of parseMessageEchoes(value)) {
+      await storeSyncedMessage(config, message)
+    }
+    return
+  }
+
+  if (field === 'history') {
+    const history = parseHistory(value)
+    if (history.error) {
+      console.warn('[coexistence] history sync error:', history.error)
+      await supabaseAdmin()
+        .from('whatsapp_config')
+        .update({ history_sync_error: history.error.message })
+        .eq('id', config.id)
+        .eq('account_id', config.account_id)
+    }
+    let progress = config.history_sync_progress ?? 0
+    for (const chunk of history.chunks) {
+      for (const message of chunk.messages) {
+        await storeSyncedMessage(config, message)
+      }
+      if (chunk.progress != null) progress = Math.max(progress, Math.min(100, chunk.progress))
+    }
+    if (history.chunks.length > 0 && progress !== config.history_sync_progress) {
+      await supabaseAdmin()
+        .from('whatsapp_config')
+        .update({ history_sync_progress: progress })
+        .eq('id', config.id)
+        .eq('account_id', config.account_id)
+    }
+    return
+  }
+
+  // smb_app_state_sync — the phone app's address book. An `add` creates
+  // or names the CRM contact. A `remove` only means the business deleted
+  // the entry on the phone; CRM contacts carry notes, deals and history,
+  // so they are never deleted from here.
+  for (const contact of parseStateSync(value)) {
+    if (contact.action !== 'add') continue
+    await findOrCreateContact(config.account_id, config.user_id, {
+      phone: contact.phone,
+      waUserId: contact.waUserId,
+      waParentUserId: null,
+      waUsername: null,
+      name: contact.name,
+    })
+  }
+}
+
+/**
+ * Store one message from the phone app (echo) or from chat history.
+ *
+ * Deliberately NOT the inbound pipeline: no unread bump, no automations,
+ * flows, AI replies or public webhooks — these messages already happened
+ * on the phone, and re-running bots on six months of history would
+ * message customers again. The (conversation_id, message_id) unique
+ * index makes repeats a no-op, exactly like inbound replays.
+ */
+async function storeSyncedMessage(config: CoexistenceConfigRow, message: SyncedMessage) {
+  const contactOutcome = await findOrCreateContact(config.account_id, config.user_id, {
+    phone: message.contact.phone,
+    waUserId: message.contact.waUserId,
+    waParentUserId: null,
+    waUsername: null,
+    name: message.contact.name,
+  })
+  if (!contactOutcome) return
+  const convResult = await findOrCreateConversation(
+    config.account_id,
+    config.user_id,
+    contactOutcome.contact.id
+  )
+  if (!convResult) return
+  const conversationId = convResult.conversation.id
+  const inbound = message.direction === 'inbound'
+
+  const { data: inserted, error } = await supabaseAdmin()
+    .from('messages')
+    .upsert(
+      {
+        conversation_id: conversationId,
+        sender_type: inbound ? 'customer' : 'agent',
+        content_type: 'text',
+        content_text: message.text,
+        message_id: message.id,
+        status: inbound ? 'delivered' : (message.status ?? 'sent'),
+        created_at: message.sentAt,
+      },
+      { onConflict: 'conversation_id,message_id', ignoreDuplicates: true }
+    )
+    .select('id')
+  if (error) {
+    console.error('[coexistence] message insert failed:', message.id, error)
+    return
+  }
+  if (!inserted || inserted.length === 0) return
+
+  // Move the inbox preview forward only: an old history message must not
+  // replace a newer last message or float the chat to the top.
+  const { error: convError } = await supabaseAdmin()
+    .from('conversations')
+    .update({ last_message_text: message.text, last_message_at: message.sentAt })
+    .eq('id', conversationId)
+    .or(`last_message_at.is.null,last_message_at.lt.${message.sentAt}`)
+  if (convError) {
+    console.error('[coexistence] conversation preview update failed:', convError)
   }
 }
 

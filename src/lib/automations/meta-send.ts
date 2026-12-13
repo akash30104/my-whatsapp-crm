@@ -15,6 +15,7 @@ import {
   templateContentText,
   templateHeaderMediaUrl,
 } from '@/lib/whatsapp/template-body'
+import { linkedTemplateMessage } from '@/lib/wa-web/template-message'
 import { supabaseAdmin } from './admin-client'
 import { loadLinkedSession, sendThroughLinkedNumber } from '@/lib/wa-web/channel'
 import { getT } from '@/lib/i18n/translate'
@@ -122,18 +123,33 @@ async function sendViaMeta(input: SendInput): Promise<{ whatsapp_message_id: str
   // that number. Templates are Meta-only and are refused there.
   const linked = await loadLinkedSession(db, input.accountId, recipient.waWebSessionId)
   if (linked) {
-    const text = input.kind === 'text' ? input.text : undefined
+    // Templates go out as the ordinary message they describe.
+    let messageType: string = 'text'
+    let text: string | undefined
+    let mediaUrl: string | undefined
+    if (input.kind === 'text') {
+      text = input.text
+    } else {
+      const resolved = await resolveTemplateRow(db, input.accountId, input.templateName, input.language)
+      if (!resolved.row) throw new Error(`Template "${input.templateName}" was not found.`)
+      const built = linkedTemplateMessage(resolved.row, input.params ?? [])
+      messageType = built.messageType
+      text = built.text
+      mediaUrl = built.mediaUrl
+    }
     const id = await sendThroughLinkedNumber(linked, {
       phone: recipient.contact.phone,
-      messageType: input.kind,
+      messageType,
       text,
+      mediaUrl,
     })
     await persistBotMessage(db, {
       accountId: input.accountId,
       conversationId: input.conversationId,
       row: {
-        content_type: 'text',
+        content_type: messageType,
         content_text: text ?? null,
+        media_url: mediaUrl ?? null,
         message_id: id,
         status: 'sent',
         wa_web_session_id: linked.id,

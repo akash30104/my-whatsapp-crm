@@ -20,6 +20,7 @@ import {
   templatePayloadColumns,
 } from '@/lib/whatsapp/template-route-helpers'
 import { getT } from '@/lib/i18n/translate'
+import { isLocalTemplate } from '@/lib/wa-web/template-message'
 
 const t = getT('Api')
 
@@ -136,14 +137,15 @@ export async function PATCH(request: Request, context: TemplateIdContext) {
     }
 
     const categoryChanged = payload.category !== existing.category
-    if (categoryChanged && !canEditTemplateCategory(existing.status)) {
+    if (categoryChanged && !isLocalTemplate(existing.meta_template_id) && !canEditTemplateCategory(existing.status)) {
       return NextResponse.json(
         { error: t('templates.categoryLockedApproved') },
         { status: 400 },
       )
     }
 
-    if (!isDryRun()) {
+    const local = isLocalTemplate(existing.meta_template_id)
+    if (!isDryRun() && !local) {
       const { data: config, error: configError } = await supabase
         .from('whatsapp_config')
         .select('*')
@@ -197,7 +199,8 @@ export async function PATCH(request: Request, context: TemplateIdContext) {
       .update({
         category: payload.category,
         ...templatePayloadColumns(payload),
-        status: 'PENDING',
+        // Linked-number templates need no review: they stay ready to use.
+        status: local ? 'APPROVED' : 'PENDING',
         submission_error: null,
         rejection_reason: null,
         last_submitted_at: new Date().toISOString(),
@@ -220,6 +223,7 @@ export async function PATCH(request: Request, context: TemplateIdContext) {
       success: true,
       template: row,
       dry_run: isDryRun(),
+      linked_only: local,
     })
   } catch (error) {
     if (error instanceof UnauthorizedError || error instanceof ForbiddenError) {
@@ -256,7 +260,7 @@ export async function DELETE(_request: Request, context: TemplateIdContext) {
       return NextResponse.json({ error: t('templates.notFound') }, { status: 404 })
     }
 
-    if (existing.meta_template_id && !isDryRun()) {
+    if (existing.meta_template_id && !isDryRun() && !isLocalTemplate(existing.meta_template_id)) {
       const { data: config, error: configError } = await supabase
         .from('whatsapp_config')
         .select('*')

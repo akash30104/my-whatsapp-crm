@@ -1933,7 +1933,8 @@
         "Marketing": "Marketing",
         "Utility": "Utilidad",
         "Authentication": "Autenticación"
-      }
+      },
+      "toastSavedLinked": "Plantilla guardada. Ya puedes usarla en tus números de WhatsApp vinculados (sin aprobación de Meta)."
     },
     "roles": {
       "admin": "Administrador",

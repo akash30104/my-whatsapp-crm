@@ -1933,7 +1933,8 @@
         "Marketing": "Marketing",
         "Utility": "Utilidade",
         "Authentication": "Autenticação"
-      }
+      },
+      "toastSavedLinked": "Modelo salvo. Já pode ser usado nos seus números de WhatsApp vinculados (sem aprovação da Meta)."
     },
     "roles": {
       "admin": "Administrador",

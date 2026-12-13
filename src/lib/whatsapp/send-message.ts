@@ -48,6 +48,7 @@ import {
   loadLinkedSession,
   sendThroughLinkedNumber,
 } from '@/lib/wa-web/channel';
+import { linkedTemplateMessage } from '@/lib/wa-web/template-message';
 import {
   resolveTemplateRow,
   templateBodyParams,
@@ -271,13 +272,32 @@ export async function sendMessageToConversation(
     conversation.wa_web_session_id
   );
   if (linked) {
+    // A template goes out as the ordinary message it describes (no Meta
+    // template system on a linked number) — see wa-web/template-message.
+    let outType: string = messageType;
+    let outText: string | null | undefined = contentText;
+    let outMedia: string | null | undefined = mediaUrl;
+    if (messageType === 'template' && templateName) {
+      const resolved = await resolveTemplateRow(db, accountId, templateName, templateLanguage);
+      if (!resolved.row) {
+        throw new SendMessageError('bad_request', `Template "${templateName}" was not found.`, 404);
+      }
+      const built = linkedTemplateMessage(
+        resolved.row,
+        templateBodyParams(templateParams, templateMessageParams),
+        templateMessageParams,
+      );
+      outType = built.messageType;
+      outText = built.text;
+      outMedia = built.mediaUrl ?? null;
+    }
     let linkedMessageId: string;
     try {
       linkedMessageId = await sendThroughLinkedNumber(linked, {
         phone: hasValidPhone ? sanitizedPhone : null,
-        messageType,
-        text: contentText,
-        mediaUrl,
+        messageType: outType,
+        text: outText,
+        mediaUrl: outMedia,
         filename,
       });
     } catch (err) {
@@ -292,9 +312,9 @@ export async function sendMessageToConversation(
         conversation_id: conversationId,
         sender_type: 'agent',
         sender_id: senderId ?? null,
-        content_type: messageType,
-        content_text: contentText ?? null,
-        media_url: mediaUrl || null,
+        content_type: outType,
+        content_text: outText ?? null,
+        media_url: outMedia || null,
         message_id: linkedMessageId,
         status: 'sent',
         reply_to_message_id: replyToMessageId || null,
@@ -312,7 +332,7 @@ export async function sendMessageToConversation(
     await db
       .from('conversations')
       .update({
-        last_message_text: contentText || `[${messageType}]`,
+        last_message_text: outText || `[${outType}]`,
         last_message_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       })

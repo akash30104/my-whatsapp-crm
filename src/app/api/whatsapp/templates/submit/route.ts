@@ -21,6 +21,7 @@ import {
   templatePayloadColumns,
 } from '@/lib/whatsapp/template-route-helpers'
 import { getT } from '@/lib/i18n/translate'
+import { LOCAL_TEMPLATE_PREFIX } from '@/lib/wa-web/template-message'
 
 const t = getT('Api')
 
@@ -170,9 +171,19 @@ export async function POST(request: Request) {
     let metaTemplateId: string
     let metaStatus: string
 
+    // No Meta number on this account → the template is for linked
+    // numbers only: saved ready to use, never sent to Meta for review.
+    const { data: metaConfig } = dryRun
+      ? { data: null }
+      : await supabase.from('whatsapp_config').select('id').eq('account_id', accountId).maybeSingle()
+    const linkedOnly = !dryRun && !metaConfig
+
     if (dryRun) {
       metaTemplateId = `dry-run-${crypto.randomUUID()}`
       metaStatus = 'PENDING'
+    } else if (linkedOnly) {
+      metaTemplateId = `${LOCAL_TEMPLATE_PREFIX}${crypto.randomUUID()}`
+      metaStatus = 'APPROVED'
     } else {
       const creds = await loadWabaCredentials(supabase, accountId)
       if (!creds.ok) return creds.response
@@ -255,6 +266,7 @@ export async function POST(request: Request) {
       success: true,
       template: row,
       dry_run: dryRun,
+      linked_only: linkedOnly,
     })
   } catch (error) {
     // Auth failures map to 401/403. Handled before the generic branch

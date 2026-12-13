@@ -26,6 +26,7 @@ import {
 import { useAuth } from '@/hooks/use-auth';
 import { fetchAccountTemplates } from '@/lib/settings/account-catalog';
 import { canEditTemplateCategory } from '@/lib/whatsapp/template-category-edit';
+import { isLocalTemplate } from '@/lib/wa-web/template-message';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -152,7 +153,9 @@ export function TemplateManager() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const editingTemplate = templates.find((template) => template.id === editingId);
   const categoryLocked =
-    editingTemplate !== undefined && !canEditTemplateCategory(editingTemplate.status);
+    editingTemplate !== undefined &&
+    !isLocalTemplate(editingTemplate.meta_template_id) &&
+    !canEditTemplateCategory(editingTemplate.status);
   // Template selected for the confirm-delete dialog. The destructive
   // action goes through this two-step so a slip on the trash icon
   // doesn't take the template off Meta as well as locally.
@@ -290,7 +293,9 @@ export function TemplateManager() {
       // immediately should not show a stale list.
       if (accountId) await fetchTemplates(accountId);
       toast.success(
-        data.dry_run
+        data.linked_only
+          ? t('toastSavedLinked')
+          : data.dry_run
           ? isEdit
             ? t('toastSaveEditDry')
             : t('toastSaveNewDry')

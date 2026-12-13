@@ -1933,7 +1933,8 @@
         "Marketing": "Marketing",
         "Utility": "Utility",
         "Authentication": "Authentication"
-      }
+      },
+      "toastSavedLinked": "Template saved. It is ready to use on your linked WhatsApp numbers (no Meta approval needed)."
     },
     "roles": {
       "admin": "Admin",

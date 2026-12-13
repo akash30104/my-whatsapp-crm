@@ -1933,7 +1933,8 @@
         "Marketing": "마케팅",
         "Utility": "유틸리티",
         "Authentication": "인증"
-      }
+      },
+      "toastSavedLinked": "템플릿이 저장되었습니다. 연결된 WhatsApp 번호에서 바로 사용할 수 있습니다(Meta 승인 불필요)."
     },
     "roles": {
       "admin": "관리자",

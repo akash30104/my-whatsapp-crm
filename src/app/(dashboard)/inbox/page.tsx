@@ -236,7 +236,18 @@ function InboxPageInner() {
         .eq("account_id", accountId)
         .maybeSingle();
 
-      setWhatsappConnected(data?.status === "connected");
+      if (data?.status === "connected") {
+        setWhatsappConnected(true);
+        return;
+      }
+      // A number linked by QR code (Settings → WhatsApp → Linked
+      // numbers) also counts as connected.
+      const { count } = await supabase
+        .from("wa_web_sessions")
+        .select("id", { count: "exact", head: true })
+        .eq("account_id", accountId)
+        .eq("status", "connected");
+      setWhatsappConnected((count ?? 0) > 0);
     };
 
     checkConnection();

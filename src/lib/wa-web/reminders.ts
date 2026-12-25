@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { BLOCK_MESSAGE, campaignsPaused, phoneKey, screenPhones } from '@/lib/protection/protection'
 import { loadLinkedSession, sendThroughLinkedNumber, LinkedSendError } from './channel'
 import { sessionOwnerUserId } from './inbound'
 import { personalize, recordOutboundInChat } from './bulk'
@@ -163,7 +164,10 @@ export async function sendDueReminders(db: SupabaseClient, now: () => Date = () 
 
   let sentTotal = 0
   const owners = new Map<string, string | null>()
+  const paused = new Map<string, boolean>()
   for (const r of (due ?? []) as ReminderRow[]) {
+    if (!paused.has(r.account_id)) paused.set(r.account_id, await campaignsPaused(db, r.account_id))
+    if (paused.get(r.account_id)) continue // stays scheduled until an admin resumes
     const { data: claimed } = await db
       .from('wa_web_reminders')
       .update({ status: 'sending', claimed_at: now().toISOString() })
@@ -171,6 +175,16 @@ export async function sendDueReminders(db: SupabaseClient, now: () => Date = () 
       .eq('status', 'scheduled')
       .select('id')
     if (!claimed || claimed.length === 0) continue // another run has it
+
+    // Held back by a pause for over a day: too late to be useful.
+    if (now().getTime() - new Date(r.send_at).getTime() > MAX_LATE_MS) {
+      await settle(db, r, now(), { sent: false, error: 'Not sent: it was more than a day late.' })
+      continue
+    }
+    if ((await screenPhones(db, r.account_id, [r.phone])).get(phoneKey(r.phone)) === 'suppressed') {
+      await settle(db, r, now(), { sent: false, error: BLOCK_MESSAGE.suppressed })
+      continue
+    }
 
     const session = await loadLinkedSession(db, r.account_id, r.session_id)
     if (!session) {
@@ -205,8 +219,7 @@ export async function sendDueReminders(db: SupabaseClient, now: () => Date = () 
           })
         }
       }
-      // A short, human-like gap between reminders that fall due together.
-      await sleep(3_000 + Math.floor(Math.random() * 3_000))
+      await sleep(5_000)
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Send failed'
       if (err instanceof LinkedSendError && err.status === 409) {

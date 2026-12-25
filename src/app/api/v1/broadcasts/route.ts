@@ -24,6 +24,7 @@
 
 import { after } from 'next/server';
 
+import { campaignsPaused, PAUSED_MESSAGE } from '@/lib/protection/protection';
 import { requireApiKey } from '@/lib/auth/api-context';
 
 // The `after()` fan-out below sends to every recipient sequentially and
@@ -59,6 +60,9 @@ export async function POST(request: Request) {
       typeof body.template_name === 'string' ? body.template_name : '';
     const recipients = Array.isArray(body.recipients) ? body.recipients : [];
 
+    if (await campaignsPaused(ctx.supabase, ctx.accountId)) {
+      return fail('conflict', PAUSED_MESSAGE, 409);
+    }
     const auditUserId = await resolveAuditUserId(ctx.supabase, ctx.accountId);
 
     const plan = await createBroadcast(ctx.supabase, ctx.accountId, auditUserId, {

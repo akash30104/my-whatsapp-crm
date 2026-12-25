@@ -42,7 +42,8 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Perfil",
     "menuSettings": "Configurações",
-    "menuSignOut": "Sair"
+    "menuSignOut": "Sair",
+    "protection": "Proteção da conta"
   },
   "Header": {
     "dashboard": "Painel",
@@ -60,7 +61,8 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Perfil",
     "menuSettings": "Configurações",
-    "menuSignOut": "Sair"
+    "menuSignOut": "Sair",
+    "protection": "Proteção da conta"
   },
   "ModeToggle": {
     "switchMode": "Mudar para o modo {mode}"
@@ -1157,7 +1159,7 @@
       "title": "Mensagem em massa",
       "subtitle": "Envie uma mensagem de texto para muitas pessoas a partir de um dos seus números vinculados. Sem modelo.",
       "back": "Voltar",
-      "risk": "O WhatsApp pode banir números que enviam mensagens para muitas pessoas que não salvaram seu número ou nunca falaram com você. Envie só para clientes que conhecem você, mantenha listas pequenas e evite repetir o mesmo texto. As mensagens saem uma a uma, com 25–35 segundos de intervalo.",
+      "risk": "O WhatsApp não permite mensagens em massa de um número vinculado por QR code e pode restringi-lo ou bani-lo em qualquer velocidade. Aqui só recebem mensagens pessoas com consentimento registrado. Para campanhas, conecte a API oficial do WhatsApp da Meta.",
       "noNumbers": "Vincule um número do WhatsApp primeiro.",
       "openSettings": "Abrir Configurações → WhatsApp",
       "fromNumber": "Enviar de",
@@ -1181,7 +1183,7 @@
       "resume": "Retomar",
       "stop": "Parar",
       "progress": "{sent} enviadas · {failed} falharam · {total} no total",
-      "pacing": "Uma mensagem a cada 25–35 segundos, como uma pessoa digitando, para proteger seu número.",
+      "pacing": "Uma mensagem a cada 30 segundos. Pessoas descadastradas são sempre ignoradas.",
       "status": {
         "sending": "Enviando",
         "paused": "Pausada",
@@ -1201,7 +1203,8 @@
       "liveCount": "{done} de {total} concluídos",
       "liveLeft": "faltam cerca de {minutes} min",
       "liveHint": "Você pode fechar esta página; o envio continua.",
-      "confirmYes": "Sim, enviar para {count}"
+      "confirmYes": "Sim, enviar para {count}",
+      "skipped": "Ignorados: {noConsent} sem consentimento registrado, {unsubscribed} descadastrados."
     }
   },
   "Automations": {
@@ -3215,5 +3218,72 @@
       "failed": "Falhou",
       "cancelled": "Cancelado"
     }
+  },
+  "Protection": {
+    "subtitle": "Interrompe campanhas quando um número está com problemas e registra quem aceitou receber mensagens.",
+    "stateOk": "As campanhas podem ser enviadas",
+    "stateReview": "Revisão necessária",
+    "statePaused": "As campanhas estão pausadas",
+    "stateDown": "Nenhum número de WhatsApp conectado",
+    "reviewHint": "Pelo menos um número não está conectado. Verifique antes de enviar.",
+    "pausedAuto": "Interrompido automaticamente",
+    "pausedManual": "Interrompido pela sua equipe",
+    "stop": "Parada de emergência",
+    "stopConfirm": "Parar agora todas as campanhas, mensagens em massa e lembretes? As mensagens não enviadas são mantidas. As respostas no chat continuam funcionando.",
+    "stopYes": "Sim, parar tudo",
+    "no": "Não",
+    "stopped": "Todas as campanhas foram paradas.",
+    "resume": "Retomar campanhas",
+    "resumeHint": "Primeiro abra o WhatsApp no celular e confirme que não há avisos. Depois escreva o que verificou. Cada campanha parada também precisa ser retomada manualmente.",
+    "resumeNote": "O que você verificou?",
+    "resumed": "As campanhas podem ser enviadas novamente.",
+    "adminOnly": "Só um administrador pode retomar.",
+    "numbers": "Números de WhatsApp",
+    "unofficial": "Vinculado por QR (não oficial)",
+    "meta": "API oficial da Meta",
+    "metaYes": "Conectada",
+    "metaNo": "Não conectada",
+    "noNumbers": "Nenhum número vinculado.",
+    "status": {
+      "starting": "Iniciando",
+      "qr": "Aguardando leitura do QR",
+      "connected": "Conectado",
+      "disconnected": "Desconectado",
+      "logged_out": "Sessão encerrada"
+    },
+    "counts": "Últimas 24 horas (contado por este app, não pela Meta)",
+    "sent": "Enviadas",
+    "delivered": "Entregues",
+    "read": "Lidas",
+    "failed": "Com falha",
+    "unsubscribed": "Pessoas descadastradas",
+    "openBulk": "Mensagens em massa não concluídas",
+    "consentTitle": "Registrar quem aceitou",
+    "consentHint": "Mensagens em massa só vão para as pessoas desta lista. Adicione apenas quem realmente aceitou receber suas mensagens. Uma lista importada não é permissão.",
+    "phones": "Números de telefone",
+    "phonesPlaceholder": "Um por linha ou separados por vírgulas",
+    "source": "Como aceitaram?",
+    "sources": {
+      "website_form": "Formulário no site",
+      "paper_form": "Formulário em papel",
+      "in_person": "Pessoalmente",
+      "phone_call": "Ligação",
+      "other": "Outro"
+    },
+    "note": "Quando e onde?",
+    "notePlaceholder": "ex.: Marcou a opção WhatsApp na ficha de candidatura, dez 2026",
+    "confirm": "Confirmo que cada uma destas pessoas aceitou receber nossas mensagens de WhatsApp.",
+    "save": "Salvar consentimentos",
+    "ready": "{count, plural, =1 {1 número} other {# números}}",
+    "saved": "{count} consentimentos salvos. {skipped} pessoas descadastradas foram ignoradas.",
+    "unsubTitle": "Descadastrar alguém",
+    "unsubHint": "Clientes que enviam STOP, UNSUBSCRIBE, \"vendam\" ou \"வேண்டாம்\" são adicionados automaticamente. Só a própria mensagem START os reativa.",
+    "unsubButton": "Descadastrar",
+    "unsubDone": "Descadastrado.",
+    "events": "Atividade recente",
+    "eventsEmpty": "Nada ainda.",
+    "failedAction": "Algo deu errado.",
+    "banner": "As campanhas estão pausadas para proteger a conta.",
+    "review": "Revisar"
   }
 }

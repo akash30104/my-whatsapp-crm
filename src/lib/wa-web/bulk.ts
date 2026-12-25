@@ -1,20 +1,22 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { loadLinkedSession, sendThroughLinkedNumber, LinkedSendError } from './channel'
 import { findOrCreateConversation, sessionOwnerUserId } from './inbound'
+import { BLOCK_MESSAGE, campaignsPaused, PAUSED_MESSAGE, phoneKey, screenPhones } from '@/lib/protection/protection'
 
 /**
  * Bulk text messages through a QR-linked number.
  *
- * WhatsApp bans numbers that blast messages, so sends are paced like a
- * person typing: one at a time, a random 25–35 s apart (about 30 s), and at most
- * MAX_BULK_RECIPIENTS per send. One runner per send holds a short lease;
- * if the server restarts mid-send the lease lapses and the per-minute job
+ * WhatsApp does not allow bulk messaging outside its official Business
+ * Platform, so no pacing makes this "safe". What the app guarantees: only
+ * people with a recorded opt-in who have not unsubscribed are messaged,
+ * one every GAP_MS, and everything stops when protection is on or the
+ * number drops. One runner per send holds a short lease; if the server
+ * restarts mid-send the lease lapses and the per-minute job
  * (/api/wa-web/bulk/cron) carries on from the next pending recipient.
  */
 
 export const MAX_BULK_RECIPIENTS = 1000
-export const MIN_GAP_MS = 25_000
-export const MAX_GAP_MS = 35_000
+export const GAP_MS = 30_000
 const LEASE_MS = 2 * 60_000
 
 /** "Hi {name}" → "Hi Priya"; no name → the placeholder (and a space before it) drops out. */
@@ -24,10 +26,6 @@ export function personalize(template: string, name: string | null | undefined): 
     ? template.replace(/\{\{?\s*name\s*\}?\}/gi, clean)
     : template.replace(/[ \t]?\{\{?\s*name\s*\}?\}/gi, '')
   return out.trim()
-}
-
-export function nextGapMs(random = Math.random): number {
-  return MIN_GAP_MS + Math.floor(random() * (MAX_GAP_MS - MIN_GAP_MS))
 }
 
 /**
@@ -70,7 +68,8 @@ export async function recordOutboundInChat(
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-async function takeLease(db: SupabaseClient, bulkId: string): Promise<boolean> {
+/** Returns the lease we now hold, or null when another runner has it. */
+async function takeLease(db: SupabaseClient, bulkId: string): Promise<string | null> {
   const now = new Date()
   const { data } = await db
     .from('wa_web_bulk_sends')
@@ -78,8 +77,23 @@ async function takeLease(db: SupabaseClient, bulkId: string): Promise<boolean> {
     .eq('id', bulkId)
     .eq('status', 'sending')
     .or(`lease_until.is.null,lease_until.lt.${now.toISOString()}`)
-    .select('id')
-  return (data ?? []).length > 0
+    .select('lease_until')
+  return data?.[0]?.lease_until ?? null
+}
+
+/**
+ * Extend our lease, only while it is still ours and the send is still
+ * 'sending'. Null means stop: paused, cancelled, or taken over.
+ */
+async function renewLease(db: SupabaseClient, bulkId: string, held: string): Promise<string | null> {
+  const { data } = await db
+    .from('wa_web_bulk_sends')
+    .update({ lease_until: new Date(Date.now() + LEASE_MS).toISOString() })
+    .eq('id', bulkId)
+    .eq('status', 'sending')
+    .eq('lease_until', held)
+    .select('lease_until')
+  return data?.[0]?.lease_until ?? null
 }
 
 /**
@@ -88,7 +102,8 @@ async function takeLease(db: SupabaseClient, bulkId: string): Promise<boolean> {
  * holds the lease.
  */
 export async function runBulkSend(db: SupabaseClient, bulkId: string): Promise<void> {
-  if (!(await takeLease(db, bulkId))) return
+  let lease = await takeLease(db, bulkId)
+  if (!lease) return
 
   const { data: bulk } = await db
     .from('wa_web_bulk_sends')
@@ -104,6 +119,7 @@ export async function runBulkSend(db: SupabaseClient, bulkId: string): Promise<v
       .from('wa_web_bulk_sends')
       .update({ ...fields, sent_count: sent, failed_count: failed, lease_until: null })
       .eq('id', bulkId)
+      .eq('lease_until', lease)
   }
 
   const sessionRow = bulk.session_id
@@ -114,7 +130,7 @@ export async function runBulkSend(db: SupabaseClient, bulkId: string): Promise<v
   for (;;) {
     const { data: batch } = await db
       .from('wa_web_bulk_recipients')
-      .select('id, contact_id, phone, name')
+      .select('id, contact_id, phone, name, sent_at')
       .eq('bulk_id', bulkId)
       .eq('status', 'pending')
       .order('id')
@@ -123,14 +139,32 @@ export async function runBulkSend(db: SupabaseClient, bulkId: string): Promise<v
 
     for (const r of batch) {
       // Stopped from the screen, or the number went offline / was removed?
-      const { data: current } = await db
-        .from('wa_web_bulk_sends')
-        .select('status')
-        .eq('id', bulkId)
-        .maybeSingle()
-      if (!current || current.status !== 'sending') {
+      const renewed = await renewLease(db, bulkId, lease)
+      if (!renewed) {
         await finish({})
         return
+      }
+      lease = renewed
+      if (await campaignsPaused(db, bulk.account_id)) {
+        await finish({ status: 'paused', last_error: PAUSED_MESSAGE })
+        return
+      }
+      // Claimed by a runner that died mid-send: WhatsApp may already have
+      // it, so it is never sent again.
+      if (r.sent_at) {
+        failed++
+        await db
+          .from('wa_web_bulk_recipients')
+          .update({ status: 'failed', error: 'Interrupted while sending. Check the chat before messaging again.' })
+          .eq('id', r.id)
+        continue
+      }
+      // Checked again now: they may have unsubscribed since the list was made.
+      const block = (await screenPhones(db, bulk.account_id, [r.phone])).get(phoneKey(r.phone))
+      if (block) {
+        failed++
+        await db.from('wa_web_bulk_recipients').update({ status: 'failed', error: BLOCK_MESSAGE[block] }).eq('id', r.id)
+        continue
       }
       const session = await loadLinkedSession(db, bulk.account_id, bulk.session_id)
       if (!session || session.status !== 'connected') {
@@ -144,6 +178,11 @@ export async function runBulkSend(db: SupabaseClient, bulkId: string): Promise<v
       }
 
       const text = personalize(bulk.message_text, r.name)
+      const { error: claimError } = await db
+        .from('wa_web_bulk_recipients')
+        .update({ sent_at: new Date().toISOString() })
+        .eq('id', r.id)
+      if (claimError) throw new Error(`Could not claim recipient: ${claimError.message}`)
       try {
         const waId = await sendThroughLinkedNumber(session, { phone: r.phone, messageType: 'text', text })
         sent++
@@ -164,13 +203,15 @@ export async function runBulkSend(db: SupabaseClient, bulkId: string): Promise<v
           })
         }
       } catch (err) {
-        failed++
         const message = err instanceof LinkedSendError || err instanceof Error ? err.message : 'Send failed'
-        await db.from('wa_web_bulk_recipients').update({ status: 'failed', error: message.slice(0, 300) }).eq('id', r.id)
         if (err instanceof LinkedSendError && err.status === 409) {
+          // The number was offline, so nothing went out: keep this person pending.
+          await db.from('wa_web_bulk_recipients').update({ sent_at: null }).eq('id', r.id)
           await finish({ status: 'paused', last_error: message })
           return
         }
+        failed++
+        await db.from('wa_web_bulk_recipients').update({ status: 'failed', error: message.slice(0, 300) }).eq('id', r.id)
       }
 
       await db
@@ -178,10 +219,9 @@ export async function runBulkSend(db: SupabaseClient, bulkId: string): Promise<v
         .update({
           sent_count: sent,
           failed_count: failed,
-          lease_until: new Date(Date.now() + LEASE_MS).toISOString(),
         })
         .eq('id', bulkId)
-      await sleep(nextGapMs())
+      await sleep(GAP_MS)
     }
   }
 

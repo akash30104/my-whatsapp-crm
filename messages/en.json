@@ -42,7 +42,8 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Profile",
     "menuSettings": "Settings",
-    "menuSignOut": "Sign out"
+    "menuSignOut": "Sign out",
+    "protection": "Account protection"
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -60,7 +61,8 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Profile",
     "menuSettings": "Settings",
-    "menuSignOut": "Sign out"
+    "menuSignOut": "Sign out",
+    "protection": "Account protection"
   },
   "ModeToggle": {
     "switchMode": "Switch to {mode} mode"
@@ -1157,7 +1159,7 @@
       "title": "Bulk message",
       "subtitle": "Send a text message to many people from one of your linked WhatsApp numbers. No template needed.",
       "back": "Back",
-      "risk": "WhatsApp can ban numbers that message many people who did not save your number or never wrote to you. Send only to customers who know you, keep lists small, and avoid sending the same text again and again. Messages go out one by one, 25–35 seconds apart.",
+      "risk": "WhatsApp does not allow bulk messages from a number linked by QR code, and can restrict or ban it at any speed. Only people with a recorded opt-in are messaged here. For campaigns, connect the official Meta WhatsApp API.",
       "noNumbers": "Link a WhatsApp number first.",
       "openSettings": "Open Settings → WhatsApp",
       "fromNumber": "Send from",
@@ -1181,7 +1183,7 @@
       "resume": "Resume",
       "stop": "Stop",
       "progress": "{sent} sent · {failed} failed · {total} total",
-      "pacing": "One message every 25–35 seconds, like a person typing, to protect your number.",
+      "pacing": "One message every 30 seconds. Unsubscribed people are always skipped.",
       "status": {
         "sending": "Sending",
         "paused": "Paused",
@@ -1201,7 +1203,8 @@
       "liveCount": "{done} of {total} done",
       "liveLeft": "about {minutes} min left",
       "liveHint": "You can close this page; it keeps sending.",
-      "confirmYes": "Yes, send to {count}"
+      "confirmYes": "Yes, send to {count}",
+      "skipped": "Left out: {noConsent} without a recorded opt-in, {unsubscribed} unsubscribed."
     }
   },
   "Automations": {
@@ -3215,5 +3218,72 @@
       "failed": "Failed",
       "cancelled": "Cancelled"
     }
+  },
+  "Protection": {
+    "subtitle": "Stops campaigns when a number is in trouble, and keeps track of who agreed to get messages.",
+    "stateOk": "Campaigns can run",
+    "stateReview": "Review needed",
+    "statePaused": "Campaigns are paused",
+    "stateDown": "No WhatsApp number is connected",
+    "reviewHint": "At least one number is not connected. Check it before sending.",
+    "pausedAuto": "Stopped automatically",
+    "pausedManual": "Stopped by your team",
+    "stop": "Emergency stop",
+    "stopConfirm": "Stop all campaigns, bulk messages and reminders now? Unsent messages are kept. Chat replies keep working.",
+    "stopYes": "Yes, stop everything",
+    "no": "No",
+    "stopped": "All campaigns are stopped.",
+    "resume": "Resume campaigns",
+    "resumeHint": "First open WhatsApp on the phone and make sure there is no warning. Then write what you checked. Each stopped campaign must also be resumed by hand.",
+    "resumeNote": "What did you check?",
+    "resumed": "Campaigns can run again.",
+    "adminOnly": "Only an admin can resume.",
+    "numbers": "WhatsApp numbers",
+    "unofficial": "Linked by QR (not official)",
+    "meta": "Official Meta API",
+    "metaYes": "Connected",
+    "metaNo": "Not connected",
+    "noNumbers": "No linked numbers.",
+    "status": {
+      "starting": "Starting",
+      "qr": "Waiting for QR scan",
+      "connected": "Connected",
+      "disconnected": "Disconnected",
+      "logged_out": "Logged out"
+    },
+    "counts": "Last 24 hours (counted by this app, not by Meta)",
+    "sent": "Sent",
+    "delivered": "Delivered",
+    "read": "Read",
+    "failed": "Failed",
+    "unsubscribed": "Unsubscribed people",
+    "openBulk": "Unfinished bulk messages",
+    "consentTitle": "Record who agreed",
+    "consentHint": "Bulk messages only go to people listed here. Add only people who really said yes to getting your messages. An imported list is not permission.",
+    "phones": "Phone numbers",
+    "phonesPlaceholder": "One per line, or separated by commas",
+    "source": "How did they agree?",
+    "sources": {
+      "website_form": "Website form",
+      "paper_form": "Paper form",
+      "in_person": "In person",
+      "phone_call": "Phone call",
+      "other": "Other"
+    },
+    "note": "When and where?",
+    "notePlaceholder": "e.g. Ticked the WhatsApp box on the job application form, Dec 2026",
+    "confirm": "I confirm each of these people agreed to get WhatsApp messages from us.",
+    "save": "Save opt-ins",
+    "ready": "{count, plural, =1 {1 number} other {# numbers}}",
+    "saved": "{count} opt-ins saved. {skipped} unsubscribed people were skipped.",
+    "unsubTitle": "Unsubscribe someone",
+    "unsubHint": "Customers who send STOP, UNSUBSCRIBE, \"vendam\" or \"வேண்டாம்\" are added automatically. Only their own START message brings them back.",
+    "unsubButton": "Unsubscribe",
+    "unsubDone": "Unsubscribed.",
+    "events": "Recent activity",
+    "eventsEmpty": "Nothing yet.",
+    "failedAction": "Something went wrong.",
+    "banner": "Campaigns are paused for account protection.",
+    "review": "Review"
   }
 }

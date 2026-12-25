@@ -3,6 +3,7 @@ import { verifyGatewaySignature } from '@/lib/wa-web/gateway'
 import { parseGatewayEvent } from '@/lib/wa-web/events'
 import { handleLinkedMessage, handleLinkedStatus } from '@/lib/wa-web/inbound'
 import { waWebAdmin } from '@/lib/wa-web/admin'
+import { pauseCampaigns } from '@/lib/protection/protection'
 import { readCappedBody } from '@/lib/whatsapp/webhook-body'
 
 export const maxDuration = 60
@@ -33,7 +34,7 @@ export async function POST(request: Request) {
   const db = waWebAdmin()
   const { data: session } = await db
     .from('wa_web_sessions')
-    .select('id, account_id, created_by, phone')
+    .select('id, account_id, created_by, phone, label, status')
     .eq('id', event.sessionId)
     .maybeSingle()
   if (!session) {
@@ -72,6 +73,15 @@ export async function POST(request: Request) {
       })
       .eq('id', session.id)
       .eq('account_id', session.account_id)
+    // WhatsApp (or the phone) ended the link. That is also how a
+    // restriction shows up, so campaigns stop until an admin has looked.
+    if (event.status === 'logged_out' && session.status !== 'logged_out') {
+      await pauseCampaigns(db, {
+        accountId: session.account_id,
+        kind: 'automatic',
+        reason: `The number "${session.label}" was logged out. ${event.error ?? ''}`.trim(),
+      })
+    }
     return NextResponse.json({ status: 'ok' })
   }
 

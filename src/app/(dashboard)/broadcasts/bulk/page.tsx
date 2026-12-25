@@ -3,7 +3,8 @@
 /**
  * Broadcasts → Bulk message: plain text to many people through one of
  * the account's QR-linked WhatsApp numbers. No Meta template needed.
- * The server sends one message about every 30 s (25–35 s) (see src/lib/wa-web/bulk.ts).
+ * The server sends one message every 30 s, only to people with a recorded
+ * opt-in (see src/lib/wa-web/bulk.ts and src/lib/protection).
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -131,6 +132,8 @@ export default function BulkMessagePage() {
         return;
       }
       toast.success(t('started', { count: data.total }));
+      const skipped = (data.no_consent ?? 0) + (data.unsubscribed ?? 0);
+      if (skipped > 0) toast.warning(t('skipped', { noConsent: data.no_consent, unsubscribed: data.unsubscribed }));
       setPendingIds(null);
       setStep('compose');
       setName('');

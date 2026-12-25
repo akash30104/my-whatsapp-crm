@@ -18,7 +18,17 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { sendTemplateMessage } from '@/lib/whatsapp/meta-api';
+import { MetaApiError, sendTemplateMessage } from '@/lib/whatsapp/meta-api';
+import {
+  BLOCK_MESSAGE,
+  campaignsPaused,
+  isAccountRestrictionCode,
+  META_USER_OPTED_OUT,
+  pauseCampaigns,
+  phoneKey,
+  screenPhones,
+  suppressPhone,
+} from '@/lib/protection/protection';
 import { decrypt } from '@/lib/whatsapp/encryption';
 import {
   parseInternationalPhone,
@@ -270,6 +280,8 @@ export async function deliverBroadcast(
   plan: BroadcastPlan
 ): Promise<void> {
   for (const recipient of plan.planned) {
+    // Account protection on: leave the rest pending for Resume.
+    if (await campaignsPaused(db, plan.accountId)) return;
     // Cancelled from the app (status no longer 'sending')? Stop here;
     // the cancel already marked the remaining recipients.
     const { data: current } = await db
@@ -279,9 +291,21 @@ export async function deliverBroadcast(
       .maybeSingle();
     if (current && current.status !== 'sending') return;
 
+    const block = (await screenPhones(db, plan.accountId, [recipient.phone])).get(
+      phoneKey(recipient.phone)
+    );
+    if (block) {
+      await db
+        .from('broadcast_recipients')
+        .update({ status: 'failed', error_message: BLOCK_MESSAGE[block] })
+        .eq('id', recipient.recipientRowId);
+      continue;
+    }
+
     const variants = phoneVariants(recipient.phone);
     let sentMessageId: string | null = null;
     let lastError: string | null = null;
+    let lastCode: number | null = null;
 
     for (const variant of variants) {
       try {
@@ -301,6 +325,7 @@ export async function deliverBroadcast(
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error';
         lastError = message;
+        lastCode = error instanceof MetaApiError ? error.code : null;
         // Only a "recipient not allowed" error is worth another variant.
         if (!isRecipientNotAllowedError(message)) break;
       }
@@ -324,6 +349,17 @@ export async function deliverBroadcast(
           error_message: lastError || 'Unknown error',
         })
         .eq('id', recipient.recipientRowId);
+      if (lastCode === META_USER_OPTED_OUT) {
+        await suppressPhone(db, { accountId: plan.accountId, phone: recipient.phone, reason: 'meta_opt_out' });
+      }
+      if (isAccountRestrictionCode(lastCode)) {
+        await pauseCampaigns(db, {
+          accountId: plan.accountId,
+          kind: 'automatic',
+          reason: `Meta reported an account restriction (code ${lastCode}): ${lastError}`,
+        });
+        return;
+      }
     }
   }
 

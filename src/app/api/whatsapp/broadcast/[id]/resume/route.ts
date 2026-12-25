@@ -37,6 +37,7 @@ import {
   rateLimitResponse,
   RATE_LIMITS,
 } from '@/lib/rate-limit';
+import { campaignsPaused, PAUSED_MESSAGE } from '@/lib/protection/protection';
 import { getT } from '@/lib/i18n/translate';
 
 const t = getT('Api');
@@ -63,6 +64,9 @@ export async function POST(
     if (!limit.success) return rateLimitResponse(limit);
 
     const { id } = await params;
+    if (await campaignsPaused(supabaseAdmin(), accountId)) {
+      return NextResponse.json({ error: PAUSED_MESSAGE }, { status: 409 });
+    }
     const body = await request.json().catch(() => ({}));
     const scope: ResumeScope = RESUME_SCOPES.includes(body?.scope)
       ? body.scope

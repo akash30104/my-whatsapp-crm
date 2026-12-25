@@ -5,6 +5,7 @@ import { loadLinkedSession } from '@/lib/wa-web/channel'
 import { waWebAdmin } from '@/lib/wa-web/admin'
 import { MAX_BULK_RECIPIENTS, runBulkSend } from '@/lib/wa-web/bulk'
 import { fetchAllInChunks } from '@/lib/supabase/paged-query'
+import { campaignsPaused, logComplianceEvent, PAUSED_MESSAGE, phoneKey, screenPhones } from '@/lib/protection/protection'
 
 export const maxDuration = 300
 
@@ -51,12 +52,13 @@ export async function POST(request: Request) {
     if (contactIds.length === 0) return NextResponse.json({ error: 'No recipients selected.' }, { status: 400 })
     if (contactIds.length > MAX_BULK_RECIPIENTS) {
       return NextResponse.json(
-        { error: `Up to ${MAX_BULK_RECIPIENTS} people per bulk message. Split the list to stay safe from WhatsApp bans.` },
+        { error: `Up to ${MAX_BULK_RECIPIENTS} people per bulk message. Split the list.` },
         { status: 400 }
       )
     }
 
     const db = waWebAdmin()
+    if (await campaignsPaused(db, accountId)) return NextResponse.json({ error: PAUSED_MESSAGE }, { status: 409 })
     const session = await loadLinkedSession(db, accountId, sessionId)
     if (!session) return NextResponse.json({ error: 'That WhatsApp number was not found.' }, { status: 404 })
     if (session.status !== 'connected') {
@@ -77,8 +79,29 @@ export async function POST(request: Request) {
       (slice, from, to) =>
         db.from('contacts').select('id, phone, name').eq('account_id', accountId).in('id', slice).order('id').range(from, to)
     )
-    const recipients = contacts.filter((c) => c.phone)
-    if (recipients.length === 0) return NextResponse.json({ error: 'None of the selected contacts has a phone number.' }, { status: 400 })
+    const reachable = contacts.filter((c) => c.phone)
+    if (reachable.length === 0) return NextResponse.json({ error: 'None of the selected contacts has a phone number.' }, { status: 400 })
+    // Only people who agreed and have not unsubscribed.
+    const blocked = await screenPhones(db, accountId, reachable.map((c) => c.phone))
+    const recipients = reachable.filter((c) => !blocked.has(phoneKey(c.phone)))
+    const unsubscribed = [...blocked.values()].filter((r) => r === 'suppressed').length
+    const noConsent = blocked.size - unsubscribed
+    if (blocked.size > 0) {
+      await logComplianceEvent(db, accountId, {
+        kind: 'recipients_blocked',
+        severity: 'warning',
+        summary: `"${name}": ${noConsent} without a recorded opt-in and ${unsubscribed} unsubscribed were left out.`,
+        details: { no_consent: noConsent, unsubscribed },
+      })
+    }
+    if (recipients.length === 0) {
+      return NextResponse.json(
+        {
+          error: `Nobody can be messaged: ${noConsent} without a recorded opt-in, ${unsubscribed} unsubscribed. Record who agreed on the Account protection page.`,
+        },
+        { status: 400 }
+      )
+    }
 
     const { data: bulk, error } = await db
       .from('wa_web_bulk_sends')
@@ -109,7 +132,7 @@ export async function POST(request: Request) {
     }
 
     after(() => runBulkSend(db, bulk.id).catch((err) => console.error('[wa-web] bulk send failed:', err)))
-    return NextResponse.json({ id: bulk.id, total: recipients.length }, { status: 201 })
+    return NextResponse.json({ id: bulk.id, total: recipients.length, no_consent: noConsent, unsubscribed }, { status: 201 })
   } catch (err) {
     return toErrorResponse(err)
   }

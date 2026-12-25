@@ -262,12 +262,20 @@ async function startSession(id: string): Promise<Session> {
       s.sock = null
       s.qr = null
       if (s.stopped) return
-      if (code === DisconnectReason.loggedOut || code === DisconnectReason.connectionReplaced) {
+      // forbidden (403) = WhatsApp refuses this account. Reconnecting in a
+      // loop would hammer a restricted number, so it stops here too.
+      if (
+        code === DisconnectReason.loggedOut ||
+        code === DisconnectReason.connectionReplaced ||
+        code === DisconnectReason.forbidden
+      ) {
         s.status = 'logged_out'
         s.lastError =
           code === DisconnectReason.loggedOut
             ? 'The number was unlinked from the phone (Linked devices).'
-            : 'Another WhatsApp Web session took over this link.'
+            : code === DisconnectReason.forbidden
+              ? 'WhatsApp refused this number (it may be restricted). Open WhatsApp on the phone and follow what it says.'
+              : 'Another WhatsApp Web session took over this link.'
         if (code === DisconnectReason.loggedOut) await AUTH_STORE.remove(id)
         connectionEvent(s)
         return

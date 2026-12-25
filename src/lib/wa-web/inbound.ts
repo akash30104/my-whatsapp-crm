@@ -15,6 +15,7 @@ import { claimFirstInboundMessage } from '@/lib/conversations/first-inbound'
 import { reopenClosedConversation } from '@/lib/conversations/reopen'
 import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations/engine'
 import { dispatchInboundToFlows } from '@/lib/flows/engine'
+import { handleSubscriptionMessage } from '@/lib/protection/protection'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import type { MessageEvent, StatusEvent } from './events'
@@ -202,7 +203,10 @@ export async function handleLinkedMessage(
   if (bumpError) console.error('[wa-web] conversation bump failed:', bumpError)
   await reopenClosedConversation(db, conversation)
 
-  const flowResult = await dispatchInboundToFlows({
+  // "STOP" / "vendam" / "வேண்டாம்": unsubscribe, and keep the bots quiet.
+  const unsubscribed = await handleSubscriptionMessage(db, accountId, m.phone, m.text)
+
+  const flowResult = unsubscribed ? { consumed: true } : await dispatchInboundToFlows({
     accountId,
     userId,
     contactId,
@@ -224,7 +228,7 @@ export async function handleLinkedMessage(
     'new_contact_created' | 'first_inbound_message' | 'new_message_received' | 'keyword_match'
   > = []
   if (contactOutcome.created) triggers.push('new_contact_created')
-  if (isFirstInbound) triggers.push('first_inbound_message')
+  if (isFirstInbound && !unsubscribed) triggers.push('first_inbound_message')
   if (!consumed) triggers.push('new_message_received', 'keyword_match')
   for (const triggerType of triggers) {
     await runAutomationsForTrigger({

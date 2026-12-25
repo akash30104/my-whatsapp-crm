@@ -3,6 +3,7 @@ import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { waWebAdmin } from '@/lib/wa-web/admin'
 import { runBulkSend } from '@/lib/wa-web/bulk'
+import { campaignsPaused, PAUSED_MESSAGE } from '@/lib/protection/protection'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
@@ -36,9 +37,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     }
     if (action === 'resume') {
       if (bulk.status !== 'paused') return NextResponse.json({ error: 'Only a paused bulk message can be resumed.' }, { status: 409 })
+      if (await campaignsPaused(db, accountId)) return NextResponse.json({ error: PAUSED_MESSAGE }, { status: 409 })
+      // The lease is left alone: if the old runner is still in its gap it
+      // simply carries on, so two runners never send the same list.
       await db
         .from('wa_web_bulk_sends')
-        .update({ status: 'sending', last_error: null, lease_until: null })
+        .update({ status: 'sending', last_error: null })
         .eq('id', id)
         .eq('account_id', accountId)
       after(() => runBulkSend(db, id).catch((err) => console.error('[wa-web] bulk resume failed:', err)))

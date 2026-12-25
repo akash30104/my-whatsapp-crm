@@ -1,6 +1,18 @@
 import { NextResponse } from 'next/server'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
-import { sendTemplateMessage } from '@/lib/whatsapp/meta-api'
+import { MetaApiError, sendTemplateMessage } from '@/lib/whatsapp/meta-api'
+import { supabaseAdmin } from '@/lib/flows/admin-client'
+import {
+  BLOCK_MESSAGE,
+  campaignsPaused,
+  isAccountRestrictionCode,
+  META_USER_OPTED_OUT,
+  PAUSED_MESSAGE,
+  pauseCampaigns,
+  phoneKey,
+  screenPhones,
+  suppressPhone,
+} from '@/lib/protection/protection'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import type { SendTimeParams } from '@/lib/whatsapp/template-send-builder'
 import { resolveTemplateRow } from '@/lib/whatsapp/template-body'
@@ -85,6 +97,11 @@ export async function POST(request: Request) {
       return rateLimitResponse(limit)
     }
 
+    const admin = supabaseAdmin()
+    if (await campaignsPaused(admin, accountId)) {
+      return NextResponse.json({ error: PAUSED_MESSAGE }, { status: 409 })
+    }
+
     const body = await request.json()
     const {
       recipients: newRecipients,
@@ -167,7 +184,21 @@ export async function POST(request: Request) {
     let sentCount = 0
     let failedCount = 0
 
+    const blocked = await screenPhones(admin, accountId, recipients.map((r) => r.phone))
+    let restricted = false
+
     for (const recipient of recipients) {
+      // Restricted part-way through this batch: send nothing more.
+      const block = blocked.get(phoneKey(recipient.phone))
+      if (restricted || block) {
+        results.push({
+          phone: recipient.phone,
+          status: 'failed',
+          error: restricted ? PAUSED_MESSAGE : BLOCK_MESSAGE[block!],
+        })
+        failedCount++
+        continue
+      }
       const sanitized = sanitizePhoneForMeta(recipient.phone)
 
       if (!isValidE164(sanitized)) {
@@ -185,6 +216,7 @@ export async function POST(request: Request) {
       const variants = phoneVariants(sanitized)
       let sentMessageId: string | null = null
       let lastError: string | null = null
+      let lastCode: number | null = null
 
       for (const variant of variants) {
         try {
@@ -205,6 +237,7 @@ export async function POST(request: Request) {
         } catch (error) {
           const errorMessage =
             error instanceof Error ? error.message : t('common.unknownError')
+          lastCode = error instanceof MetaApiError ? error.code : null
           if (!isRecipientNotAllowedError(errorMessage)) {
             lastError = errorMessage
             break
@@ -232,6 +265,17 @@ export async function POST(request: Request) {
           error: lastError || t('common.unknownError'),
         })
         failedCount++
+        if (lastCode === META_USER_OPTED_OUT) {
+          await suppressPhone(admin, { accountId, phone: recipient.phone, reason: 'meta_opt_out' })
+        }
+        if (isAccountRestrictionCode(lastCode)) {
+          restricted = true
+          await pauseCampaigns(admin, {
+            accountId,
+            kind: 'automatic',
+            reason: `Meta reported an account restriction (code ${lastCode}): ${lastError}`,
+          })
+        }
       }
     }
 

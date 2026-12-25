@@ -1159,7 +1159,7 @@
       "title": "Mensaje masivo",
       "subtitle": "Envía un mensaje de texto a muchas personas desde uno de tus números vinculados. Sin plantilla.",
       "back": "Volver",
-      "risk": "WhatsApp no permite mensajes masivos desde un número vinculado por código QR y puede restringirlo o bloquearlo a cualquier velocidad. Aquí solo se escribe a personas con consentimiento registrado. Para campañas, conecta la API oficial de WhatsApp de Meta.",
+      "risk": "WhatsApp no permite mensajes masivos desde un número vinculado por código QR y puede restringirlo o bloquearlo a cualquier velocidad. Pide permiso antes de escribir a alguien. Para campañas, la vía permitida es la API oficial de WhatsApp de Meta.",
       "noNumbers": "Primero vincula un número de WhatsApp.",
       "openSettings": "Abrir Ajustes → WhatsApp",
       "fromNumber": "Enviar desde",
@@ -1204,7 +1204,9 @@
       "liveLeft": "faltan unos {minutes} min",
       "liveHint": "Puedes cerrar esta página; el envío continúa.",
       "confirmYes": "Sí, enviar a {count}",
-      "skipped": "Omitidos: {noConsent} sin consentimiento registrado, {unsubscribed} dados de baja."
+      "noConsentWarning": "{count} de estas {total} personas no tienen consentimiento registrado. Escribir a quien no aceptó es una causa probable de restricciones.",
+      "unsubscribedSkipped": "Se omitirán {count} personas dadas de baja.",
+      "allUnsubscribed": "Todas las personas de esta lista se han dado de baja."
     }
   },
   "Automations": {
@@ -3259,7 +3261,7 @@
     "unsubscribed": "Personas dadas de baja",
     "openBulk": "Mensajes masivos sin terminar",
     "consentTitle": "Registrar quién aceptó",
-    "consentHint": "Los mensajes masivos solo llegan a las personas de esta lista. Añade solo a quienes realmente aceptaron recibir tus mensajes. Una lista importada no es un permiso.",
+    "consentHint": "Los mensajes masivos te avisan de quienes no están en esta lista. Añade solo a quienes realmente aceptaron recibir tus mensajes. Una lista importada no es un permiso.",
     "phones": "Números de teléfono",
     "phonesPlaceholder": "Uno por línea o separados por comas",
     "source": "¿Cómo aceptaron?",

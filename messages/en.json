@@ -1159,7 +1159,7 @@
       "title": "Bulk message",
       "subtitle": "Send a text message to many people from one of your linked WhatsApp numbers. No template needed.",
       "back": "Back",
-      "risk": "WhatsApp does not allow bulk messages from a number linked by QR code, and can restrict or ban it at any speed. Only people with a recorded opt-in are messaged here. For campaigns, connect the official Meta WhatsApp API.",
+      "risk": "WhatsApp does not allow bulk messages from a number linked by QR code, and can restrict or ban it at any speed. Get people's permission before messaging them. For campaigns, the official Meta WhatsApp API is the allowed way.",
       "noNumbers": "Link a WhatsApp number first.",
       "openSettings": "Open Settings → WhatsApp",
       "fromNumber": "Send from",
@@ -1204,7 +1204,9 @@
       "liveLeft": "about {minutes} min left",
       "liveHint": "You can close this page; it keeps sending.",
       "confirmYes": "Yes, send to {count}",
-      "skipped": "Left out: {noConsent} without a recorded opt-in, {unsubscribed} unsubscribed."
+      "noConsentWarning": "{count} of these {total} people have no recorded opt-in. Messaging people who did not agree is a likely reason numbers get restricted.",
+      "unsubscribedSkipped": "{count} unsubscribed people will be skipped.",
+      "allUnsubscribed": "Everyone on this list has unsubscribed."
     }
   },
   "Automations": {
@@ -3259,7 +3261,7 @@
     "unsubscribed": "Unsubscribed people",
     "openBulk": "Unfinished bulk messages",
     "consentTitle": "Record who agreed",
-    "consentHint": "Bulk messages only go to people listed here. Add only people who really said yes to getting your messages. An imported list is not permission.",
+    "consentHint": "Bulk message warns you about anyone not listed here. Add only people who really said yes to getting your messages. An imported list is not permission.",
     "phones": "Phone numbers",
     "phonesPlaceholder": "One per line, or separated by commas",
     "source": "How did they agree?",

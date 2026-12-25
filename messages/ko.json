@@ -1159,7 +1159,7 @@
       "title": "대량 메시지",
       "subtitle": "연결된 WhatsApp 번호 중 하나로 여러 사람에게 텍스트 메시지를 보냅니다. 템플릿이 필요 없습니다.",
       "back": "뒤로",
-      "risk": "WhatsApp은 QR 코드로 연결한 번호의 대량 메시지를 허용하지 않으며, 속도와 관계없이 번호를 제한하거나 차단할 수 있습니다. 여기서는 수신 동의가 기록된 사람에게만 보냅니다. 캠페인에는 공식 Meta WhatsApp API를 연결하세요.",
+      "risk": "WhatsApp은 QR 코드로 연결한 번호의 대량 메시지를 허용하지 않으며, 속도와 관계없이 번호를 제한하거나 차단할 수 있습니다. 메시지를 보내기 전에 동의를 받으세요. 캠페인에는 공식 Meta WhatsApp API가 허용된 방법입니다.",
       "noNumbers": "먼저 WhatsApp 번호를 연결하세요.",
       "openSettings": "설정 → WhatsApp 열기",
       "fromNumber": "보내는 번호",
@@ -1204,7 +1204,9 @@
       "liveLeft": "약 {minutes}분 남음",
       "liveHint": "이 페이지를 닫아도 계속 보냅니다.",
       "confirmYes": "예, {count}명에게 보내기",
-      "skipped": "제외됨: 수신 동의 기록 없음 {noConsent}명, 수신 거부 {unsubscribed}명."
+      "noConsentWarning": "{total}명 중 {count}명은 수신 동의 기록이 없습니다. 동의하지 않은 사람에게 보내는 것은 번호가 제한되는 유력한 원인입니다.",
+      "unsubscribedSkipped": "수신 거부한 {count}명은 제외됩니다.",
+      "allUnsubscribed": "이 목록의 모든 사람이 수신을 거부했습니다."
     }
   },
   "Automations": {
@@ -3259,7 +3261,7 @@
     "unsubscribed": "수신 거부한 사람",
     "openBulk": "끝나지 않은 대량 메시지",
     "consentTitle": "동의한 사람 기록",
-    "consentHint": "대량 메시지는 여기에 등록된 사람에게만 전송됩니다. 실제로 메시지 수신에 동의한 사람만 추가하세요. 가져온 목록은 동의가 아닙니다.",
+    "consentHint": "대량 메시지를 보낼 때 여기에 없는 사람이 있으면 경고합니다. 실제로 메시지 수신에 동의한 사람만 추가하세요. 가져온 목록은 동의가 아닙니다.",
     "phones": "전화번호",
     "phonesPlaceholder": "한 줄에 하나씩 또는 쉼표로 구분",
     "source": "어떻게 동의했나요?",

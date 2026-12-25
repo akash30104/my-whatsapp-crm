@@ -3,7 +3,6 @@ import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { MetaApiError, sendTemplateMessage } from '@/lib/whatsapp/meta-api'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import {
-  BLOCK_MESSAGE,
   campaignsPaused,
   isAccountRestrictionCode,
   META_USER_OPTED_OUT,
@@ -12,6 +11,7 @@ import {
   phoneKey,
   screenPhones,
   suppressPhone,
+  UNSUBSCRIBED_MESSAGE,
 } from '@/lib/protection/protection'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import type { SendTimeParams } from '@/lib/whatsapp/template-send-builder'
@@ -184,17 +184,16 @@ export async function POST(request: Request) {
     let sentCount = 0
     let failedCount = 0
 
-    const blocked = await screenPhones(admin, accountId, recipients.map((r) => r.phone))
+    const screened = await screenPhones(admin, accountId, recipients.map((r) => r.phone))
     let restricted = false
 
     for (const recipient of recipients) {
       // Restricted part-way through this batch: send nothing more.
-      const block = blocked.get(phoneKey(recipient.phone))
-      if (restricted || block) {
+      if (restricted || screened.get(phoneKey(recipient.phone)) === 'suppressed') {
         results.push({
           phone: recipient.phone,
           status: 'failed',
-          error: restricted ? PAUSED_MESSAGE : BLOCK_MESSAGE[block!],
+          error: restricted ? PAUSED_MESSAGE : UNSUBSCRIBED_MESSAGE,
         })
         failedCount++
         continue

@@ -20,14 +20,13 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { MetaApiError, sendTemplateMessage } from '@/lib/whatsapp/meta-api';
 import {
-  BLOCK_MESSAGE,
   campaignsPaused,
   isAccountRestrictionCode,
+  isUnsubscribed,
   META_USER_OPTED_OUT,
   pauseCampaigns,
-  phoneKey,
-  screenPhones,
   suppressPhone,
+  UNSUBSCRIBED_MESSAGE,
 } from '@/lib/protection/protection';
 import { decrypt } from '@/lib/whatsapp/encryption';
 import {
@@ -291,13 +290,10 @@ export async function deliverBroadcast(
       .maybeSingle();
     if (current && current.status !== 'sending') return;
 
-    const block = (await screenPhones(db, plan.accountId, [recipient.phone])).get(
-      phoneKey(recipient.phone)
-    );
-    if (block) {
+    if (await isUnsubscribed(db, plan.accountId, recipient.phone)) {
       await db
         .from('broadcast_recipients')
-        .update({ status: 'failed', error_message: BLOCK_MESSAGE[block] })
+        .update({ status: 'failed', error_message: UNSUBSCRIBED_MESSAGE })
         .eq('id', recipient.recipientRowId);
       continue;
     }

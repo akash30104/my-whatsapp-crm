@@ -44,13 +44,15 @@ and messaging limit lookup, roles. It is unused: no Meta number is connected.
 
 Every campaign path calls `src/lib/protection/protection.ts`:
 
-| Path | Paused | Unsubscribed | No opt-in |
+| Path | Paused | Unsubscribed | No recorded opt-in |
 | --- | --- | --- | --- |
-| Bulk message (linked number) | stops | skipped | skipped |
-| Broadcast (Meta) and `/api/v1/broadcasts` | stops | skipped | skipped |
+| Bulk message (linked number) | stops | skipped | warning before sending |
+| Broadcast (Meta) and `/api/v1/broadcasts` | stops | skipped | sent, no warning |
 | Reminders | wait (dropped after 24 h) | not sent | sent |
 | Chat replies, AI, automations | not affected | not affected | not affected |
 
+- Missing opt-ins were a block at first; on the owner's decision (25 Dec 2026)
+  they are a warning, so bulk message keeps working as before. This protects less.
 - If the protection check cannot reach the database, nothing is sent.
 - Automatic pause: a linked number is logged out or refused, or Meta returns
   368, 131031, 130497 or 131048

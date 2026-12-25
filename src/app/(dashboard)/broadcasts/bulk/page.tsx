@@ -3,8 +3,8 @@
 /**
  * Broadcasts → Bulk message: plain text to many people through one of
  * the account's QR-linked WhatsApp numbers. No Meta template needed.
- * The server sends one message every 30 s, only to people with a recorded
- * opt-in (see src/lib/wa-web/bulk.ts and src/lib/protection).
+ * The server sends one message every 30 s, skips unsubscribed people and
+ * warns about missing opt-ins (see src/lib/wa-web/bulk.ts and src/lib/protection).
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -60,6 +60,7 @@ export default function BulkMessagePage() {
   const [sending, setSending] = useState(false);
   /** People resolved and waiting for the user's "Yes, send" (in-page, not a pop-up). */
   const [pendingIds, setPendingIds] = useState<string[] | null>(null);
+  const [screen, setScreen] = useState({ total: 0, noConsent: 0, unsubscribed: 0 });
 
   const loadSends = useCallback(async () => {
     const res = await fetch('/api/wa-web/bulk', { cache: 'no-store' });
@@ -87,6 +88,19 @@ export default function BulkMessagePage() {
 
   const canCompose = Boolean(sessionId && name.trim() && message.trim());
 
+  const postBulk = (contactIds: string[], check: boolean) =>
+    fetch('/api/wa-web/bulk', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        session_id: sessionId,
+        name: name.trim(),
+        message: message.trim(),
+        contact_ids: contactIds,
+        check,
+      }),
+    });
+
   async function send() {
     setSending(true);
     try {
@@ -104,7 +118,19 @@ export default function BulkMessagePage() {
         return;
       }
       // Ask in the page: pop-up confirm() is blocked in some browsers.
-      setPendingIds(contacts.map((c) => c.id));
+      const ids = contacts.map((c) => c.id);
+      const res = await postBulk(ids, true);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(data.error || t('failed'));
+        return;
+      }
+      if (data.total === 0) {
+        toast.error(t('allUnsubscribed'));
+        return;
+      }
+      setScreen({ total: data.total, noConsent: data.no_consent, unsubscribed: data.unsubscribed });
+      setPendingIds(ids);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t('failed'));
     } finally {
@@ -116,24 +142,13 @@ export default function BulkMessagePage() {
     if (!pendingIds) return;
     setSending(true);
     try {
-      const res = await fetch('/api/wa-web/bulk', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          session_id: sessionId,
-          name: name.trim(),
-          message: message.trim(),
-          contact_ids: pendingIds,
-        }),
-      });
+      const res = await postBulk(pendingIds, false);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         toast.error(data.error || t('failed'));
         return;
       }
       toast.success(t('started', { count: data.total }));
-      const skipped = (data.no_consent ?? 0) + (data.unsubscribed ?? 0);
-      if (skipped > 0) toast.warning(t('skipped', { noConsent: data.no_consent, unsubscribed: data.unsubscribed }));
       setPendingIds(null);
       setStep('compose');
       setName('');
@@ -223,14 +238,23 @@ export default function BulkMessagePage() {
         <div className="space-y-4 rounded-xl border-2 border-primary/40 bg-card p-6 text-center">
           <Send className="mx-auto h-8 w-8 text-primary" />
           <p className="font-medium text-foreground">
-            {t('confirm', { count: pendingIds.length, minutes: Math.max(1, Math.ceil((pendingIds.length * 30) / 60)) })}
+            {t('confirm', { count: screen.total, minutes: Math.max(1, Math.ceil((screen.total * 30) / 60)) })}
           </p>
+          {screen.noConsent > 0 && (
+            <p className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-left text-sm text-foreground">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+              {t('noConsentWarning', { count: screen.noConsent, total: screen.total })}
+            </p>
+          )}
+          {screen.unsubscribed > 0 && (
+            <p className="text-sm text-muted-foreground">{t('unsubscribedSkipped', { count: screen.unsubscribed })}</p>
+          )}
           <div className="flex justify-center gap-2">
             <Button variant="outline" onClick={() => setPendingIds(null)}>
               {t('back')}
             </Button>
             <Button onClick={() => void confirmSend()}>
-              <Send className="mr-2 h-4 w-4" /> {t('confirmYes', { count: pendingIds.length })}
+              <Send className="mr-2 h-4 w-4" /> {t('confirmYes', { count: screen.total })}
             </Button>
           </div>
         </div>

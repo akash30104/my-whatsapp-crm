@@ -94,7 +94,7 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 describe('consent and unsubscribe', () => {
-  it('blocks people with no opt-in and unsubscribed people', async () => {
+  it('flags people with no opt-in and unsubscribed people', async () => {
     const t = bulkTables([])
     t.suppression_list.push({ account_id: ACC, phone: '919000000002' })
     const blocked = await screenPhones(fakeDb(t), ACC, ['+91 90000 00001', '919000000002', '919999999999'])
@@ -118,12 +118,13 @@ describe('consent and unsubscribe', () => {
 })
 
 describe('bulk send', () => {
-  it('sends to consenting people and skips the rest', async () => {
-    const t = bulkTables([recipient(1, '919000000001'), recipient(2, '919999999999'), recipient(3, '919000000003')])
+  it('skips unsubscribed people; a missing opt-in does not block', async () => {
+    const t = bulkTables([recipient(1, '919999999999'), recipient(2, '919000000002'), recipient(3, '919000000003')])
+    t.suppression_list.push({ account_id: ACC, phone: '919000000002' })
     const run = runBulkSend(fakeDb(t), 'b')
     await vi.runAllTimersAsync()
     await run
-    expect(h.gatewaySend.mock.calls.map((c) => c[1].to)).toEqual(['919000000001', '919000000003'])
+    expect(h.gatewaySend.mock.calls.map((c) => c[1].to)).toEqual(['919999999999', '919000000003'])
     expect(t.wa_web_bulk_sends[0]).toMatchObject({ status: 'sent', sent_count: 2, failed_count: 1 })
   })
 

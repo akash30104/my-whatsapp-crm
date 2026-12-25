@@ -1,15 +1,15 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { loadLinkedSession, sendThroughLinkedNumber, LinkedSendError } from './channel'
 import { findOrCreateConversation, sessionOwnerUserId } from './inbound'
-import { BLOCK_MESSAGE, campaignsPaused, PAUSED_MESSAGE, phoneKey, screenPhones } from '@/lib/protection/protection'
+import { campaignsPaused, isUnsubscribed, PAUSED_MESSAGE, UNSUBSCRIBED_MESSAGE } from '@/lib/protection/protection'
 
 /**
  * Bulk text messages through a QR-linked number.
  *
  * WhatsApp does not allow bulk messaging outside its official Business
- * Platform, so no pacing makes this "safe". What the app guarantees: only
- * people with a recorded opt-in who have not unsubscribed are messaged,
- * one every GAP_MS, and everything stops when protection is on or the
+ * Platform, so no pacing makes this "safe". What the app guarantees:
+ * unsubscribed people are never messaged, the sender is warned about
+ * missing opt-ins, one goes out every GAP_MS, and everything stops when protection is on or the
  * number drops. One runner per send holds a short lease; if the server
  * restarts mid-send the lease lapses and the per-minute job
  * (/api/wa-web/bulk/cron) carries on from the next pending recipient.
@@ -160,10 +160,9 @@ export async function runBulkSend(db: SupabaseClient, bulkId: string): Promise<v
         continue
       }
       // Checked again now: they may have unsubscribed since the list was made.
-      const block = (await screenPhones(db, bulk.account_id, [r.phone])).get(phoneKey(r.phone))
-      if (block) {
+      if (await isUnsubscribed(db, bulk.account_id, r.phone)) {
         failed++
-        await db.from('wa_web_bulk_recipients').update({ status: 'failed', error: BLOCK_MESSAGE[block] }).eq('id', r.id)
+        await db.from('wa_web_bulk_recipients').update({ status: 'failed', error: UNSUBSCRIBED_MESSAGE }).eq('id', r.id)
         continue
       }
       const session = await loadLinkedSession(db, bulk.account_id, bulk.session_id)

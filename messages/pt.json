@@ -1159,7 +1159,7 @@
       "title": "Mensagem em massa",
       "subtitle": "Envie uma mensagem de texto para muitas pessoas a partir de um dos seus números vinculados. Sem modelo.",
       "back": "Voltar",
-      "risk": "O WhatsApp não permite mensagens em massa de um número vinculado por QR code e pode restringi-lo ou bani-lo em qualquer velocidade. Aqui só recebem mensagens pessoas com consentimento registrado. Para campanhas, conecte a API oficial do WhatsApp da Meta.",
+      "risk": "O WhatsApp não permite mensagens em massa de um número vinculado por QR code e pode restringi-lo ou bani-lo em qualquer velocidade. Peça permissão antes de enviar mensagens. Para campanhas, o caminho permitido é a API oficial do WhatsApp da Meta.",
       "noNumbers": "Vincule um número do WhatsApp primeiro.",
       "openSettings": "Abrir Configurações → WhatsApp",
       "fromNumber": "Enviar de",
@@ -1204,7 +1204,9 @@
       "liveLeft": "faltam cerca de {minutes} min",
       "liveHint": "Você pode fechar esta página; o envio continua.",
       "confirmYes": "Sim, enviar para {count}",
-      "skipped": "Ignorados: {noConsent} sem consentimento registrado, {unsubscribed} descadastrados."
+      "noConsentWarning": "{count} destas {total} pessoas não têm consentimento registrado. Enviar para quem não aceitou é uma causa provável de restrições.",
+      "unsubscribedSkipped": "{count} pessoas descadastradas serão ignoradas.",
+      "allUnsubscribed": "Todas as pessoas desta lista se descadastraram."
     }
   },
   "Automations": {
@@ -3259,7 +3261,7 @@
     "unsubscribed": "Pessoas descadastradas",
     "openBulk": "Mensagens em massa não concluídas",
     "consentTitle": "Registrar quem aceitou",
-    "consentHint": "Mensagens em massa só vão para as pessoas desta lista. Adicione apenas quem realmente aceitou receber suas mensagens. Uma lista importada não é permissão.",
+    "consentHint": "As mensagens em massa avisam sobre quem não está nesta lista. Adicione apenas quem realmente aceitou receber suas mensagens. Uma lista importada não é permissão.",
     "phones": "Números de telefone",
     "phonesPlaceholder": "Um por linha ou separados por vírgulas",
     "source": "Como aceitaram?",

@@ -16,11 +16,8 @@ export type ConsentSource =
 /** Sources a team member can pick; 'whatsapp_message' is only written by the app itself. */
 export const MANUAL_CONSENT_SOURCES = ['website_form', 'paper_form', 'in_person', 'phone_call', 'other'] as const
 
-export type BlockReason = 'suppressed' | 'no_consent'
-export const BLOCK_MESSAGE: Record<BlockReason, string> = {
-  suppressed: 'Not sent: this person unsubscribed.',
-  no_consent: 'Not sent: no opt-in is recorded for this person.',
-}
+export type ScreenResult = 'suppressed' | 'no_consent'
+export const UNSUBSCRIBED_MESSAGE = 'Not sent: this person unsubscribed.'
 export const PAUSED_MESSAGE =
   'Campaigns are paused for account protection. An admin must review and resume them on the Account protection page.'
 
@@ -36,12 +33,16 @@ export async function campaignsPaused(db: SupabaseClient, accountId: string): Pr
   return data?.paused === true
 }
 
-/** Which of these phones must not get a campaign message, and why. */
+/**
+ * Phones that need attention before a campaign message. 'suppressed' is
+ * never messaged. 'no_consent' is a warning only: the owner chose to see
+ * it before sending rather than have the app block the send.
+ */
 export async function screenPhones(
   db: SupabaseClient,
   accountId: string,
   phones: readonly (string | null | undefined)[],
-): Promise<Map<string, BlockReason>> {
+): Promise<Map<string, ScreenResult>> {
   const keys = [...new Set(phones.map(phoneKey).filter(Boolean))]
   const suppressed = await fetchAllInChunks<{ phone: string }, string>(keys, (slice, from, to) =>
     db.from('suppression_list').select('phone').eq('account_id', accountId).in('phone', slice).order('phone').range(from, to),
@@ -56,10 +57,22 @@ export async function screenPhones(
       .range(from, to),
   )
   const latest = new Map(consents.map((c) => [c.phone, c.status])) // oldest first, so the newest wins
-  const blocked = new Map<string, BlockReason>()
+  const blocked = new Map<string, ScreenResult>()
   for (const key of keys) if (latest.get(key) !== 'granted') blocked.set(key, 'no_consent')
   for (const row of suppressed) blocked.set(row.phone, 'suppressed')
   return blocked
+}
+
+/** Has this person unsubscribed? Checked right before each send. */
+export async function isUnsubscribed(db: SupabaseClient, accountId: string, phone: string | null | undefined): Promise<boolean> {
+  const { data, error } = await db
+    .from('suppression_list')
+    .select('phone')
+    .eq('account_id', accountId)
+    .eq('phone', phoneKey(phone))
+    .maybeSingle()
+  if (error) throw new Error(`Protection check failed: ${error.message}`)
+  return !!data
 }
 
 export async function logComplianceEvent(

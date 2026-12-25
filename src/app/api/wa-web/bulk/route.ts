@@ -29,7 +29,8 @@ export async function GET() {
 }
 
 /**
- * POST /api/wa-web/bulk { session_id, name, message, contact_ids[] }
+ * POST /api/wa-web/bulk { session_id, name, message, contact_ids[], check? }
+ * check: true only counts (sends nothing), for the confirm step.
  * Queues a paced bulk text send through a linked number (agents+).
  */
 export async function POST(request: Request) {
@@ -81,24 +82,26 @@ export async function POST(request: Request) {
     )
     const reachable = contacts.filter((c) => c.phone)
     if (reachable.length === 0) return NextResponse.json({ error: 'None of the selected contacts has a phone number.' }, { status: 400 })
-    // Only people who agreed and have not unsubscribed.
-    const blocked = await screenPhones(db, accountId, reachable.map((c) => c.phone))
-    const recipients = reachable.filter((c) => !blocked.has(phoneKey(c.phone)))
-    const unsubscribed = [...blocked.values()].filter((r) => r === 'suppressed').length
-    const noConsent = blocked.size - unsubscribed
-    if (blocked.size > 0) {
+    // Unsubscribed people are always left out. A missing opt-in is a
+    // warning the sender sees on the confirm step, not a block.
+    const screened = await screenPhones(db, accountId, reachable.map((c) => c.phone))
+    const recipients = reachable.filter((c) => screened.get(phoneKey(c.phone)) !== 'suppressed')
+    const unsubscribed = [...screened.values()].filter((r) => r === 'suppressed').length
+    const noConsent = screened.size - unsubscribed
+    if (body.check === true) {
+      return NextResponse.json({ total: recipients.length, no_consent: noConsent, unsubscribed })
+    }
+    if (screened.size > 0) {
       await logComplianceEvent(db, accountId, {
-        kind: 'recipients_blocked',
+        kind: 'recipients_flagged',
         severity: 'warning',
-        summary: `"${name}": ${noConsent} without a recorded opt-in and ${unsubscribed} unsubscribed were left out.`,
+        summary: `"${name}": sent with ${noConsent} people without a recorded opt-in; ${unsubscribed} unsubscribed were left out.`,
         details: { no_consent: noConsent, unsubscribed },
       })
     }
     if (recipients.length === 0) {
       return NextResponse.json(
-        {
-          error: `Nobody can be messaged: ${noConsent} without a recorded opt-in, ${unsubscribed} unsubscribed. Record who agreed on the Account protection page.`,
-        },
+        { error: 'Everyone on this list has unsubscribed.' },
         { status: 400 }
       )
     }

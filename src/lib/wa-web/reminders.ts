@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { BLOCK_MESSAGE, campaignsPaused, phoneKey, screenPhones } from '@/lib/protection/protection'
+import { campaignsPaused, isUnsubscribed, UNSUBSCRIBED_MESSAGE } from '@/lib/protection/protection'
 import { loadLinkedSession, sendThroughLinkedNumber, LinkedSendError } from './channel'
 import { sessionOwnerUserId } from './inbound'
 import { personalize, recordOutboundInChat } from './bulk'
@@ -181,8 +181,8 @@ export async function sendDueReminders(db: SupabaseClient, now: () => Date = () 
       await settle(db, r, now(), { sent: false, error: 'Not sent: it was more than a day late.' })
       continue
     }
-    if ((await screenPhones(db, r.account_id, [r.phone])).get(phoneKey(r.phone)) === 'suppressed') {
-      await settle(db, r, now(), { sent: false, error: BLOCK_MESSAGE.suppressed })
+    if (await isUnsubscribed(db, r.account_id, r.phone)) {
+      await settle(db, r, now(), { sent: false, error: UNSUBSCRIBED_MESSAGE })
       continue
     }
 

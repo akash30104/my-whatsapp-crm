@@ -45,8 +45,8 @@ export async function GET(_request: Request, { params }: Params) {
 }
 
 /**
- * PATCH /api/wa-web/sessions/:id { ai_enabled } — turn AI auto-replies
- * on or off for this number (admins, like the rest of the AI setup).
+ * PATCH /api/wa-web/sessions/:id { ai_enabled?, label? } — turn AI
+ * auto-replies on or off for this number, or rename it (admins).
  */
 export async function PATCH(request: Request, { params }: Params) {
   try {
@@ -56,20 +56,37 @@ export async function PATCH(request: Request, { params }: Params) {
     const { id } = await params
     if (!UUID_RE.test(id)) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
-    const body = (await request.json().catch(() => null)) as { ai_enabled?: unknown } | null
-    if (typeof body?.ai_enabled !== 'boolean') {
-      return NextResponse.json({ error: 'ai_enabled must be true or false.' }, { status: 400 })
+    const body = (await request.json().catch(() => null)) as {
+      ai_enabled?: unknown
+      label?: unknown
+    } | null
+    const update: { ai_enabled?: boolean; label?: string } = {}
+    if (body?.ai_enabled !== undefined) {
+      if (typeof body.ai_enabled !== 'boolean') {
+        return NextResponse.json({ error: 'ai_enabled must be true or false.' }, { status: 400 })
+      }
+      update.ai_enabled = body.ai_enabled
+    }
+    if (body?.label !== undefined) {
+      const label = typeof body.label === 'string' ? body.label.trim() : ''
+      if (!label || label.length > 60) {
+        return NextResponse.json({ error: 'The name must be 1 to 60 characters.' }, { status: 400 })
+      }
+      update.label = label
+    }
+    if (Object.keys(update).length === 0) {
+      return NextResponse.json({ error: 'Nothing to change.' }, { status: 400 })
     }
 
     const { data: session, error } = await waWebAdmin()
       .from('wa_web_sessions')
-      .update({ ai_enabled: body.ai_enabled })
+      .update(update)
       .eq('id', id)
       .eq('account_id', accountId)
       .select(SESSION_COLUMNS)
       .maybeSingle()
     if (error) {
-      console.error('[wa-web] ai switch failed:', error)
+      console.error('[wa-web] number update failed:', error)
       return NextResponse.json({ error: 'Could not save the change.' }, { status: 500 })
     }
     if (!session) return NextResponse.json({ error: 'Not found' }, { status: 404 })

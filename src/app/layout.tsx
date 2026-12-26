@@ -7,6 +7,8 @@ import "./globals.css";
 import { ThemeProvider } from "@/hooks/use-theme";
 import { ThemedToaster } from "@/components/themed-toaster";
 import {
+  ACCENT_CSS_VAR,
+  ACCENT_STORAGE_KEY,
   DEFAULT_MODE,
   DEFAULT_THEME,
   MODE_STORAGE_KEY,
@@ -30,15 +32,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const metadata: Metadata = {
   title: {
-    default: "wacrm",
-    template: "%s — wacrm",
+    default: "Plant Green Inertia CRM",
+    template: "%s — Plant Green Inertia CRM",
   },
   robots: {
     index: false,
     follow: false,
   },
   icons: {
-    icon: [{ url: "/icon" }],
+    icon: [{ url: "/icon.png" }],
   },
   formatDetection: {
     email: false,
@@ -71,6 +73,9 @@ const THEME_BOOT_SCRIPT = `
     var THEMES = ${JSON.stringify(THEME_IDS)};
     var savedTheme = localStorage.getItem(THEME_KEY);
     d.dataset.theme = THEMES.indexOf(savedTheme) !== -1 ? savedTheme : THEME_DEFAULT;
+
+    var savedAccent = localStorage.getItem(${JSON.stringify(ACCENT_STORAGE_KEY)});
+    if (/^#[0-9a-f]{6}$/.test(savedAccent)) d.style.setProperty(${JSON.stringify(ACCENT_CSS_VAR)}, savedAccent);
 
     var MODE_KEY = ${JSON.stringify(MODE_STORAGE_KEY)};
     var MODE_DEFAULT = ${JSON.stringify(DEFAULT_MODE)};

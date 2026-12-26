@@ -10,7 +10,7 @@ import {
 import { applyInboxFilter, type InboxFilter } from "@/lib/inbox/inbox-filters";
 import { cn } from "@/lib/utils";
 import type { Conversation, ConversationStatus, Tag } from "@/types";
-import { Search, ChevronDown, X, SquarePen } from "lucide-react";
+import { Search, ChevronDown, X, SquarePen, Pencil } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { getDateLocale } from "@/i18n/date-locale";
@@ -25,6 +25,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { GatedButton } from "@/components/ui/gated-button";
 import { useCan } from "@/hooks/use-can";
+import { RenameNumbersDialog, type NamedNumber } from "@/components/inbox/rename-numbers-dialog";
 
 interface ConversationListProps {
   activeConversationId: string | null;
@@ -50,7 +51,7 @@ const STATUS_COLORS: Record<ConversationStatus, string> = {
 
 
 /** "Number 2" alone is hard to recognise: add the WhatsApp name and last digits. */
-function numberName(n: { label: string; display_name?: string | null; phone?: string | null }): string {
+function numberName(n: NamedNumber): string {
   const tail = n.phone ? `…${n.phone.slice(-4)}` : "";
   const extra = /^Number \d+$/.test(n.label) && n.display_name ? n.display_name : "";
   return [n.label, extra, tail].filter(Boolean).join(" · ");
@@ -68,6 +69,7 @@ export function ConversationList({
   const t = useTranslations("Inbox.conversationList");
   const tGate = useTranslations("GatedButton");
   const canSend = useCan("send-messages");
+  const canRename = useCan("edit-settings");
   
   const FILTER_OPTIONS: { label: string; value: InboxFilter }[] = useMemo(() => [
     { label: t("filterAll"), value: "all" },
@@ -152,7 +154,8 @@ export function ConversationList({
   // QR-linked numbers (Settings → WhatsApp), so each chat can show which
   // of the account's numbers it came in on, and the list can be filtered
   // by number. "meta" = chats on the Meta Cloud API number.
-  const [linkedNumbers, setLinkedNumbers] = useState<{ id: string; label: string }[]>([]);
+  const [linkedNumbers, setLinkedNumbers] = useState<NamedNumber[]>([]);
+  const [renaming, setRenaming] = useState(false);
   const [selectedNumber, setSelectedNumber] = useState<string | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -160,10 +163,8 @@ export function ConversationList({
       try {
         const res = await fetch("/api/wa-web/sessions", { cache: "no-store" });
         if (!res.ok) return;
-        const data = (await res.json()) as {
-          sessions?: { id: string; label: string; display_name?: string | null; phone?: string | null }[];
-        };
-        if (!cancelled) setLinkedNumbers((data.sessions ?? []).map((s) => ({ id: s.id, label: numberName(s) })));
+        const data = (await res.json()) as { sessions?: NamedNumber[] };
+        if (!cancelled) setLinkedNumbers(data.sessions ?? []);
       } catch {
         // Linked numbers are optional; the inbox works without them.
       }
@@ -173,7 +174,7 @@ export function ConversationList({
     };
   }, []);
   const numberLabels = useMemo(
-    () => new Map(linkedNumbers.map((n) => [n.id, n.label])),
+    () => new Map(linkedNumbers.map((n) => [n.id, numberName(n)])),
     [linkedNumbers],
   );
 
@@ -352,7 +353,7 @@ export function ConversationList({
               <DropdownMenuContent align="start" className="border-border bg-popover">
                 {[
                   { value: null as string | null, label: t("filterAllNumbers") },
-                  ...linkedNumbers.map((n) => ({ value: n.id as string | null, label: n.label })),
+                  ...linkedNumbers.map((n) => ({ value: n.id as string | null, label: numberName(n) })),
                   // Only when there are chats that are not on a linked number.
                   ...(conversations.some((c) => !c.wa_web_session_id)
                     ? [{ value: "meta" as string | null, label: t("filterMetaNumber") }]
@@ -369,8 +370,26 @@ export function ConversationList({
                     {opt.label}
                   </DropdownMenuItem>
                 ))}
+                {canRename && (
+                  <DropdownMenuItem
+                    onClick={() => setRenaming(true)}
+                    className="border-t border-border text-sm text-popover-foreground"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                    {t("editNumberNames")}
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
+          )}
+          {renaming && (
+            <RenameNumbersDialog
+              numbers={linkedNumbers}
+              onClose={() => setRenaming(false)}
+              onRenamed={(id, label) =>
+                setLinkedNumbers((prev) => prev.map((n) => (n.id === id ? { ...n, label } : n)))
+              }
+            />
           )}
 
           {tags.length > 0 && (

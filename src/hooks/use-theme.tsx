@@ -9,7 +9,11 @@ import {
   type ReactNode,
 } from "react";
 
+import { parseHex } from "@/lib/color";
 import {
+  ACCENT_CSS_VAR,
+  ACCENT_STORAGE_KEY,
+  DEFAULT_ACCENT,
   DEFAULT_MODE,
   DEFAULT_THEME,
   MODE_STORAGE_KEY,
@@ -40,6 +44,10 @@ import {
 interface ThemeContextValue {
   theme: ThemeId;
   setTheme: (next: ThemeId) => void;
+  /** Colour picked on the wheel; in use while `theme` is "custom". */
+  accent: string;
+  /** Pick a colour on the wheel. Also switches `theme` to "custom". */
+  setAccent: (hex: string) => void;
   mode: Mode;
   setMode: (next: Mode) => void;
   toggleMode: () => void;
@@ -63,6 +71,16 @@ function readInitialTheme(): ThemeId {
   return DEFAULT_THEME;
 }
 
+function readInitialAccent(): string {
+  if (typeof window === "undefined") return DEFAULT_ACCENT;
+  try {
+    return parseHex(localStorage.getItem(ACCENT_STORAGE_KEY) ?? "") ?? DEFAULT_ACCENT;
+  } catch {
+    // Same private-browsing edge case as above.
+    return DEFAULT_ACCENT;
+  }
+}
+
 function readInitialMode(): Mode {
   if (typeof window === "undefined") return DEFAULT_MODE;
   const fromAttr = document.documentElement.dataset.mode;
@@ -78,6 +96,7 @@ function readInitialMode(): Mode {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeId>(readInitialTheme);
+  const [accent, setAccentState] = useState<string>(readInitialAccent);
   const [mode, setModeState] = useState<Mode>(readInitialMode);
 
   const setTheme = useCallback((next: ThemeId) => {
@@ -92,6 +111,22 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       // still updates so the current tab works for the session.
     }
   }, []);
+
+  const setAccent = useCallback(
+    (hex: string) => {
+      const next = parseHex(hex);
+      if (!next) return;
+      setAccentState(next);
+      document.documentElement.style.setProperty(ACCENT_CSS_VAR, next);
+      try {
+        localStorage.setItem(ACCENT_STORAGE_KEY, next);
+      } catch {
+        // Same private-browsing edge case as above.
+      }
+      setTheme("custom");
+    },
+    [setTheme],
+  );
 
   const setMode = useCallback((next: Mode) => {
     setModeState(next);
@@ -120,6 +155,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         }
         return;
       }
+      if (e.key === ACCENT_STORAGE_KEY) {
+        const next = parseHex(e.newValue ?? "");
+        if (next) {
+          setAccentState(next);
+          document.documentElement.style.setProperty(ACCENT_CSS_VAR, next);
+        }
+        return;
+      }
       if (e.key === MODE_STORAGE_KEY) {
         if (isMode(e.newValue) && e.newValue !== mode) {
           setModeState(e.newValue);
@@ -132,7 +175,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [theme, mode]);
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, mode, setMode, toggleMode }}>
+    <ThemeContext.Provider value={{ theme, setTheme, accent, setAccent, mode, setMode, toggleMode }}>
       {children}
     </ThemeContext.Provider>
   );
@@ -147,6 +190,8 @@ export function useTheme(): ThemeContextValue {
     return {
       theme: DEFAULT_THEME,
       setTheme: () => {},
+      accent: DEFAULT_ACCENT,
+      setAccent: () => {},
       mode: DEFAULT_MODE,
       setMode: () => {},
       toggleMode: () => {},

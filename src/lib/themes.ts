@@ -19,6 +19,7 @@ export const THEME_IDS = [
   "cobalt",
   "amber",
   "rose",
+  "custom",
 ] as const;
 
 export type ThemeId = (typeof THEME_IDS)[number];
@@ -26,6 +27,15 @@ export type ThemeId = (typeof THEME_IDS)[number];
 export const DEFAULT_THEME: ThemeId = "violet";
 
 export const STORAGE_KEY = "wacrm.theme";
+
+/**
+ * The colour picked on the wheel ("#rrggbb"), used by the "custom"
+ * theme. globals.css derives every accent token from it through the
+ * `--accent-pick` variable on <html>.
+ */
+export const ACCENT_STORAGE_KEY = "wacrm.accent";
+export const ACCENT_CSS_VAR = "--accent-pick";
+export const DEFAULT_ACCENT = "#ff8400";
 
 /**
  * MODE — the light/dark dimension, orthogonal to the accent theme.
@@ -54,7 +64,7 @@ export function isMode(value: unknown): value is Mode {
 }
 
 export interface ThemeMeta {
-  id: ThemeId;
+  id: Exclude<ThemeId, "custom">;
   name: string;
   tagline: string;
   /**
@@ -64,6 +74,8 @@ export interface ThemeMeta {
    * theme in globals.css.
    */
   swatch: string;
+  /** Same colour as hex, so the wheel can point at it. */
+  hex: string;
 }
 
 export const THEMES: ReadonlyArray<ThemeMeta> = [
@@ -72,30 +84,35 @@ export const THEMES: ReadonlyArray<ThemeMeta> = [
     name: "Violet",
     tagline: "The default — confident, slightly playful.",
     swatch: "oklch(0.526 0.247 293)",
+    hex: "#7834e8",
   },
   {
     id: "emerald",
     name: "Emerald",
     tagline: "Growth-coded, nods at messaging without copying WhatsApp green.",
     swatch: "oklch(0.62 0.16 162)",
+    hex: "#00a267",
   },
   {
     id: "cobalt",
     name: "Cobalt",
     tagline: "Clean B2B-SaaS blue — calm and product-y.",
     swatch: "oklch(0.585 0.2 254)",
+    hex: "#0079ed",
   },
   {
     id: "amber",
     name: "Amber",
     tagline: "Warm and friendly — feels good for SMB teams.",
     swatch: "oklch(0.745 0.16 65)",
+    hex: "#f0941d",
   },
   {
     id: "rose",
     name: "Rose",
     tagline: "Bold and modern — D2C, creator-economy, lifestyle.",
     swatch: "oklch(0.645 0.22 16)",
+    hex: "#f63b5e",
   },
 ];
 

@@ -229,6 +229,26 @@ html[data-theme="rose"] {
   --sidebar-ring: oklch(0.645 0.22 16);
 }
 
+/* Colour wheel: everything follows --accent-pick (set on <html> by the
+ * boot script and use-theme). Only the lightness is limited, so buttons
+ * and links stay visible on the page; text on the accent flips between
+ * near-black and near-white. */
+html[data-theme="custom"] {
+  --primary: oklch(from var(--accent-pick, #ff8400) clamp(0.55, l, 1) c h);
+  --primary-foreground: oklch(from var(--primary) clamp(0.16, (0.65 - l) * 1000, 0.985) 0 0);
+  --primary-hover: oklch(from var(--primary) calc(l + 0.06) c h);
+  --primary-soft: oklch(from var(--primary) l c h / 0.12);
+  --primary-soft-2: oklch(from var(--primary) l c h / 0.22);
+  --ring: var(--primary);
+  --chart-1: var(--primary);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-ring: var(--primary);
+}
+html[data-theme="custom"][data-mode="light"] {
+  --primary: oklch(from var(--accent-pick, #ff8400) clamp(0, l, 0.76) c h);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

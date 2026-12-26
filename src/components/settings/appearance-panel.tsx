@@ -3,16 +3,17 @@
 import { Check, Moon, Palette, SunMoon, Sun } from "lucide-react";
 
 import { useTheme } from "@/hooks/use-theme";
-import { MODES, THEMES, type Mode, type ThemeId } from "@/lib/themes";
+import { MODES, THEMES, type Mode } from "@/lib/themes";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "next-intl";
+import { ColorWheel } from "./color-wheel";
 import { SettingsPanelHead } from "./settings-panel-head";
 
 /**
  * Appearance panel — light/dark mode + accent-color picker.
  *
  * Two independent controls: a mode toggle (light / dark) and the
- * accent grid. Either applies + persists immediately. No save button:
+ * colour wheel (with quick picks). Either applies + persists immediately. No save button:
  * each change is a single attribute swap on <html>, there's nothing
  * to roll back.
  *
@@ -21,8 +22,9 @@ import { SettingsPanelHead } from "./settings-panel-head";
  * loads.
  */
 export function AppearancePanel() {
-  const { theme, setTheme, mode, setMode } = useTheme();
+  const { theme, setTheme, accent, setAccent, mode, setMode } = useTheme();
   const t = useTranslations("Settings.appearance");
+  const activeHex = THEMES.find((item) => item.id === theme)?.hex ?? accent;
 
   return (
     <section className="max-w-3xl animate-in fade-in-50 duration-200">
@@ -59,18 +61,31 @@ export function AppearancePanel() {
           {t("accentColor")}
         </h3>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {THEMES.map((tObj) => (
-            <ThemeCard
-              key={tObj.id}
-              id={tObj.id}
-              name={t(`themes.${tObj.id}.name`)}
-              tagline={t(`themes.${tObj.id}.tagline`)}
-              swatch={tObj.swatch}
-              isActive={tObj.id === theme}
-              onPick={() => setTheme(tObj.id)}
-            />
-          ))}
+        <ColorWheel value={activeHex} onChange={setAccent} />
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-muted-foreground">{t("quickPicks")}</span>
+          {THEMES.map((item) => {
+            const name = t(`themes.${item.id}.name`);
+            const isActive = item.id === theme;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                title={name}
+                aria-label={t("useTheme", { name })}
+                aria-pressed={isActive}
+                onClick={() => setTheme(item.id)}
+                className={cn(
+                  "flex size-8 items-center justify-center rounded-full text-white",
+                  isActive && "ring-2 ring-foreground ring-offset-2 ring-offset-background",
+                )}
+                style={{ background: item.swatch }}
+              >
+                {isActive && <Check className="size-4" />}
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -118,71 +133,6 @@ function ModeCard({
           {t("active")}
         </span>
       )}
-    </button>
-  );
-}
-
-function ThemeCard({
-  id,
-  name,
-  tagline,
-  swatch,
-  isActive,
-  onPick,
-}: {
-  id: ThemeId;
-  name: string;
-  tagline: string;
-  swatch: string;
-  isActive: boolean;
-  onPick: () => void;
-}) {
-  const t = useTranslations("Settings.appearance");
-  return (
-    <button
-      type="button"
-      onClick={onPick}
-      aria-pressed={isActive}
-      aria-label={t("useTheme", { name })}
-      className={cn(
-        "flex flex-col gap-3 rounded-lg border bg-card p-4 text-left transition-colors",
-        isActive
-          ? "border-primary/60 ring-2 ring-primary/40"
-          : "border-border hover:border-border hover:bg-muted/40",
-      )}
-    >
-      <div className="flex items-center justify-between">
-        <span
-          aria-hidden
-          className="h-8 w-8 shrink-0 rounded-full"
-          style={{
-            background: swatch,
-            boxShadow: "inset 0 0 0 1px oklch(1 0 0 / 0.15)",
-          }}
-        />
-        {isActive && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[11px] font-medium text-primary">
-            <Check className="h-3 w-3" />
-            {t("active")}
-          </span>
-        )}
-      </div>
-      <div>
-        <div className="text-sm font-semibold text-foreground">{name}</div>
-        <div className="mt-1 text-xs leading-relaxed text-muted-foreground">
-          {tagline}
-        </div>
-      </div>
-      <div
-        className="mt-1 flex h-2 overflow-hidden rounded-full"
-        aria-hidden
-      >
-        <span className="flex-1" style={{ background: swatch }} />
-        <span className="w-3 bg-muted-foreground/60" />
-        <span className="w-3 bg-muted" />
-        <span className="w-3 bg-card" />
-      </div>
-      <span className="sr-only">{t("themeId", { id })}</span>
     </button>
   );
 }

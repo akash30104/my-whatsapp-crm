@@ -71,7 +71,9 @@ export default function BulkMessagePage() {
     (async () => {
       const res = await fetch('/api/wa-web/sessions', { cache: 'no-store' });
       if (!res.ok) return;
-      const list: LinkedNumber[] = (await res.json()).sessions ?? [];
+      const list: LinkedNumber[] = ((await res.json()).sessions ?? []).filter(
+        (n: { can_manage?: boolean }) => n.can_manage !== false,
+      );
       setNumbers(list);
       const firstOnline = list.find((n) => n.status === 'connected');
       if (firstOnline) setSessionId((cur) => cur || firstOnline.id);

@@ -26,6 +26,8 @@ type SessionRow = {
   status: 'starting' | 'qr' | 'connected' | 'disconnected' | 'logged_out';
   last_error: string | null;
   connected_at: string | null;
+  owner_name: string | null;
+  can_manage: boolean;
 };
 
 type Live = { status: SessionRow['status']; qr: string | null; error?: string | null };
@@ -38,7 +40,7 @@ const STATUS_CLASS: Record<SessionRow['status'], string> = {
   logged_out: 'bg-muted text-muted-foreground',
 };
 
-export function WhatsAppLinkedNumbers({ canEdit }: { canEdit: boolean }) {
+export function WhatsAppLinkedNumbers({ canAdd }: { canAdd: boolean }) {
   const t = useTranslations('Settings.whatsapp.linked');
   const [sessions, setSessions] = useState<SessionRow[]>([]);
   const [configured, setConfigured] = useState(true);
@@ -200,6 +202,7 @@ export function WhatsAppLinkedNumbers({ canEdit }: { canEdit: boolean }) {
                   <p className="truncate text-xs text-muted-foreground">
                     {row.phone ? `+${row.phone}` : t('notLinkedYet')}
                     {row.display_name ? ` · ${row.display_name}` : ''}
+                    {row.owner_name ? ` · ${t('linkedBy', { name: row.owner_name })}` : ''}
                   </p>
                   {row.last_error && row.status !== 'connected' && (
                     <p className="text-xs text-red-500">{row.last_error}</p>
@@ -208,7 +211,7 @@ export function WhatsAppLinkedNumbers({ canEdit }: { canEdit: boolean }) {
                 <span className={`w-fit rounded-full px-2 py-0.5 text-xs ${STATUS_CLASS[row.status]}`}>
                   {t(`status.${row.status}`)}
                 </span>
-                {canEdit && (
+                {row.can_manage && (
                   <div className="flex gap-2">
                     {row.status !== 'connected' && (
                       <Button
@@ -275,7 +278,7 @@ export function WhatsAppLinkedNumbers({ canEdit }: { canEdit: boolean }) {
           </div>
         )}
 
-        {canEdit && (
+        {canAdd && (
           <div className="flex flex-col gap-2 sm:flex-row">
             <Input
               value={label}

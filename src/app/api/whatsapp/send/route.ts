@@ -136,6 +136,9 @@ export async function POST(request: Request) {
         userId,
         contact_id
       )
+      if (resolved === 'taken') {
+        return NextResponse.json({ error: t('common.chatWithTeammate') }, { status: 409 })
+      }
       if (!resolved) {
         return NextResponse.json(
           { error: t('send.openConversationFailed') },
@@ -237,6 +240,8 @@ async function findOrCreateConversation(
     if (isUniqueViolation(error)) {
       const racedId = await findExisting()
       if (racedId) return racedId
+      // It exists but RLS hides it: the chat is on a teammate's number.
+      return 'taken'
     }
     console.error('Error creating conversation for contact send:', error.message)
     return null

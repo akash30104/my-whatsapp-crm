@@ -26,7 +26,8 @@ on:
       - 'supabase/**'
       - '.github/workflows/migrations.yml'
   push:
-    branches: [main]
+    # test/**: try a database change here before it reaches the live one.
+    branches: [main, 'test/**']
     paths:
       - 'supabase/**'
       - '.github/workflows/migrations.yml'
@@ -82,3 +83,8 @@ jobs:
         run: |
           db=$(docker ps --filter name=supabase_db_ --format '{{.Names}}' | head -n 1)
           docker exec -i "$db" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/ci/tenant-write-checks.sql
+
+      - name: Check agents see only their own chats
+        run: |
+          db=$(docker ps --filter name=supabase_db_ --format '{{.Names}}' | head -n 1)
+          docker exec -i "$db" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/ci/agent-scope-checks.sql

@@ -138,7 +138,22 @@ export interface OverviewSetup {
   hasConversations: boolean
 }
 
+export interface LinkedNumberStat {
+  id: string
+  label: string
+  phone: string | null
+  status: 'starting' | 'qr' | 'connected' | 'disconnected' | 'logged_out'
+  ownerId: string | null
+  ownerName: string | null
+  chats: number
+  incoming: number
+  outgoing: number
+}
+
 export interface DashboardOverview {
+  /** 'own': the caller is an agent and everything here is theirs only. */
+  scope: 'all' | 'own'
+  numbers: LinkedNumberStat[]
   generatedAt: string
   timeZone: string
   days: OverviewRange

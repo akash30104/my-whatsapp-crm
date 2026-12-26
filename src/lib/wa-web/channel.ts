@@ -16,6 +16,7 @@ export interface LinkedSession {
   label: string
   status: string
   phone: string | null
+  created_by: string | null
 }
 
 /**
@@ -31,7 +32,7 @@ export async function loadLinkedSession(
   if (!sessionId) return null
   const { data: session } = await db
     .from('wa_web_sessions')
-    .select('id, label, status, phone')
+    .select('id, label, status, phone, created_by')
     .eq('id', sessionId)
     .eq('account_id', accountId)
     .maybeSingle()

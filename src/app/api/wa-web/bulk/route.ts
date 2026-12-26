@@ -2,7 +2,7 @@ import { NextResponse, after } from 'next/server'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { loadLinkedSession } from '@/lib/wa-web/channel'
-import { waWebAdmin } from '@/lib/wa-web/admin'
+import { canManageNumber, waWebAdmin } from '@/lib/wa-web/admin'
 import { MAX_BULK_RECIPIENTS, runBulkSend } from '@/lib/wa-web/bulk'
 import { fetchAllInChunks } from '@/lib/supabase/paged-query'
 import { campaignsPaused, logComplianceEvent, PAUSED_MESSAGE, phoneKey, screenPhones } from '@/lib/protection/protection'
@@ -11,7 +11,7 @@ export const maxDuration = 300
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
-/** GET /api/wa-web/bulk — the account's recent bulk sends (any member). */
+/** GET /api/wa-web/bulk — the account's recent bulk sends (agents: their own, by RLS). */
 export async function GET() {
   try {
     const { supabase, accountId } = await requireRole('viewer')
@@ -35,7 +35,7 @@ export async function GET() {
  */
 export async function POST(request: Request) {
   try {
-    const { accountId, userId } = await requireRole('agent')
+    const { accountId, role, userId } = await requireRole('agent')
     const limit = checkRateLimit(`wa-web-bulk:${userId}`, RATE_LIMITS.whatsappAdmin)
     if (!limit.success) return rateLimitResponse(limit)
 
@@ -61,7 +61,9 @@ export async function POST(request: Request) {
     const db = waWebAdmin()
     if (await campaignsPaused(db, accountId)) return NextResponse.json({ error: PAUSED_MESSAGE }, { status: 409 })
     const session = await loadLinkedSession(db, accountId, sessionId)
-    if (!session) return NextResponse.json({ error: 'That WhatsApp number was not found.' }, { status: 404 })
+    if (!session || !canManageNumber({ role, userId }, session)) {
+      return NextResponse.json({ error: 'That WhatsApp number was not found.' }, { status: 404 })
+    }
     if (session.status !== 'connected') {
       return NextResponse.json({ error: `"${session.label}" is not connected. Reconnect it in Settings → WhatsApp first.` }, { status: 409 })
     }

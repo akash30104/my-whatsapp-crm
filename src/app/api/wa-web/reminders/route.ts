@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { loadLinkedSession } from '@/lib/wa-web/channel'
-import { waWebAdmin } from '@/lib/wa-web/admin'
+import { canManageNumber, waWebAdmin } from '@/lib/wa-web/admin'
 import { MAX_ACTIVE_REMINDERS, parseReminderInput } from '@/lib/wa-web/reminders'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
@@ -10,7 +10,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const LIST_COLUMNS =
   'id, session_id, contact_id, phone, contact_name, message_text, send_at, repeat, status, sent_count, last_sent_at, last_error, created_at'
 
-/** GET /api/wa-web/reminders[?contact_id=] — the account's reminders (any member). */
+/** GET /api/wa-web/reminders[?contact_id=] — the account's reminders (agents: their own, by RLS). */
 export async function GET(request: Request) {
   try {
     const { supabase, accountId } = await requireRole('viewer')
@@ -36,7 +36,7 @@ export async function GET(request: Request) {
  */
 export async function POST(request: Request) {
   try {
-    const { accountId, userId } = await requireRole('agent')
+    const { accountId, role, userId } = await requireRole('agent')
     const limit = checkRateLimit(`wa-web-reminders:${userId}`, RATE_LIMITS.whatsappAdmin)
     if (!limit.success) return rateLimitResponse(limit)
 
@@ -47,7 +47,9 @@ export async function POST(request: Request) {
 
     const db = waWebAdmin()
     const session = await loadLinkedSession(db, accountId, input.sessionId)
-    if (!session) return NextResponse.json({ error: 'That WhatsApp number was not found.' }, { status: 404 })
+    if (!session || !canManageNumber({ role, userId }, session)) {
+      return NextResponse.json({ error: 'That WhatsApp number was not found.' }, { status: 404 })
+    }
 
     const { data: contact } = await db
       .from('contacts')

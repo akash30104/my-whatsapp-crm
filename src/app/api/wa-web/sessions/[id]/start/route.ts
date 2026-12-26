@@ -2,17 +2,17 @@ import { NextResponse } from 'next/server'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { gatewayStart, GatewayError } from '@/lib/wa-web/gateway'
-import { waWebAdmin } from '@/lib/wa-web/admin'
+import { canManageNumber, waWebAdmin } from '@/lib/wa-web/admin'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 /**
  * POST /api/wa-web/sessions/:id/start — reconnect a number, or show a new
- * QR code if it was unlinked from the phone (admins).
+ * QR code if it was unlinked from the phone (admins, or the agent who added it).
  */
 export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { accountId, userId } = await requireRole('admin')
+    const { accountId, role, userId } = await requireRole('agent')
     const limit = checkRateLimit(`whatsapp-admin:${userId}`, RATE_LIMITS.whatsappAdmin)
     if (!limit.success) return rateLimitResponse(limit)
     const { id } = await params
@@ -21,11 +21,13 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     const db = waWebAdmin()
     const { data: session } = await db
       .from('wa_web_sessions')
-      .select('id')
+      .select('id, created_by')
       .eq('id', id)
       .eq('account_id', accountId)
       .maybeSingle()
-    if (!session) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    if (!session || !canManageNumber({ role, userId }, session)) {
+      return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    }
 
     try {
       const live = await gatewayStart(id)

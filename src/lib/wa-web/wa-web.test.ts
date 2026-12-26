@@ -92,7 +92,7 @@ describe('verifyGatewaySignature', () => {
 })
 
 describe('sendThroughLinkedNumber', () => {
-  const session: LinkedSession = { id: SID, label: 'Sales', status: 'connected', phone: '919000000000' }
+  const session: LinkedSession = { id: SID, label: 'Sales', status: 'connected', phone: '919000000000', created_by: null }
   afterEach(() => {
     vi.unstubAllGlobals()
     vi.unstubAllEnvs()

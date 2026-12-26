@@ -328,6 +328,22 @@
         "hoursOnly": "{value}시간",
         "days": "{value}일 {remainder}시간",
         "daysOnly": "{value}일"
+      },
+      "numbers": {
+        "titleOwn": "내 WhatsApp 번호",
+        "titleAll": "상담원별 WhatsApp 번호",
+        "descriptionOwn": "이 기간에 내가 연결한 번호의 활동",
+        "descriptionAll": "각 번호를 연결한 사람과 이 기간의 활동",
+        "manage": "관리",
+        "empty": "WhatsApp을 연결하면 여기에 내 대화와 실적이 표시됩니다.",
+        "connect": "내 WhatsApp 연결",
+        "number": "번호",
+        "connectedBy": "연결한 사람",
+        "status": "상태",
+        "chats": "대화",
+        "received": "수신",
+        "sent": "발신",
+        "unknownOwner": "이전 멤버"
       }
     }
   },
@@ -2128,7 +2144,8 @@
           "connected": "연결됨",
           "disconnected": "오프라인",
           "logged_out": "연결 해제됨"
-        }
+        },
+        "linkedBy": "{name} 님이 연결"
       }
     },
     "sections": {
@@ -2992,7 +3009,8 @@
       "unknownError": "알 수 없는 오류",
       "invalidRequestBody": "잘못된 요청 본문입니다",
       "titleEmpty": "제목은 비워둘 수 없습니다",
-      "insertFailed": "추가하지 못했습니다"
+      "insertFailed": "추가하지 못했습니다",
+      "chatWithTeammate": "다른 팀원이 이미 이 연락처와 대화 중입니다. 관리자에게 대화 배정을 요청하세요."
     },
     "account": {
       "apiKeys": {

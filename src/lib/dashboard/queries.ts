@@ -7,7 +7,10 @@ const BROADCAST_STATUS_KEYS = new Set(['draft', 'scheduled', 'sending', 'sent', 
 
 type DB = SupabaseClient
 
-export async function loadActivity(db: DB, limit = 20): Promise<ActivityItem[]> {
+/** `ownUserId`: an agent's feed. Chats are scoped by RLS; contacts, deals
+ *  and broadcasts are shared, so those are narrowed to the agent's own. */
+export async function loadActivity(db: DB, limit = 20, ownUserId?: string): Promise<ActivityItem[]> {
+  const mine = ownUserId ? { user_id: ownUserId } : {}
   const [msgs, contacts, deals, broadcasts, autoLogs] = await Promise.all([
     db
       .from('messages')
@@ -18,16 +21,19 @@ export async function loadActivity(db: DB, limit = 20): Promise<ActivityItem[]> 
     db
       .from('contacts')
       .select('id, name, phone, created_at')
+      .match(mine)
       .order('created_at', { ascending: false })
       .limit(10),
     db
       .from('deals')
       .select('id, title, updated_at, stage:pipeline_stages(name)')
+      .match(mine)
       .order('updated_at', { ascending: false })
       .limit(10),
     db
       .from('broadcasts')
       .select('id, name, status, total_recipients, created_at')
+      .match(mine)
       .order('created_at', { ascending: false })
       .limit(5),
     db
@@ -124,7 +130,7 @@ export async function loadActivity(db: DB, limit = 20): Promise<ActivityItem[]> 
     })
   }
 
-  for (const l of (autoLogs.data ?? []) as unknown as Array<{
+  for (const l of (ownUserId ? [] : autoLogs.data ?? []) as unknown as Array<{
     id: string
     trigger_event: string
     status: string

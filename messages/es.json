@@ -328,6 +328,22 @@
         "hoursOnly": "{value} h",
         "days": "{value} d {remainder} h",
         "daysOnly": "{value} d"
+      },
+      "numbers": {
+        "titleOwn": "Mis números de WhatsApp",
+        "titleAll": "Números de WhatsApp por agente",
+        "descriptionOwn": "Actividad en los números que conectaste, en este periodo",
+        "descriptionAll": "Quién conectó cada número y su actividad en este periodo",
+        "manage": "Gestionar",
+        "empty": "Conecta tu WhatsApp para ver aquí tus chats y resultados.",
+        "connect": "Conectar mi WhatsApp",
+        "number": "Número",
+        "connectedBy": "Conectado por",
+        "status": "Estado",
+        "chats": "Chats",
+        "received": "Recibidos",
+        "sent": "Enviados",
+        "unknownOwner": "Antiguo miembro"
       }
     }
   },
@@ -2128,7 +2144,8 @@
           "connected": "Conectado",
           "disconnected": "Sin conexión",
           "logged_out": "Desvinculado"
-        }
+        },
+        "linkedBy": "conectado por {name}"
       }
     },
     "sections": {
@@ -2992,7 +3009,8 @@
       "unknownError": "Error desconocido",
       "invalidRequestBody": "Cuerpo de la solicitud no válido",
       "titleEmpty": "El título no puede estar vacío",
-      "insertFailed": "error al insertar"
+      "insertFailed": "error al insertar",
+      "chatWithTeammate": "Un compañero ya está chateando con este contacto. Pide a un administrador que te asigne el chat."
     },
     "account": {
       "apiKeys": {

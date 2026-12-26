@@ -76,6 +76,7 @@ export function WhatsAppConfig() {
     loading: authLoading,
     profileLoading,
     canEditSettings,
+    canSendMessages,
   } = useAuth();
 
   const [loading, setLoading] = useState(true);
@@ -742,7 +743,7 @@ export function WhatsAppConfig() {
         )}
 
         {/* Numbers linked by QR code (wa-gateway) */}
-        <WhatsAppLinkedNumbers canEdit={canEditSettings} />
+        <WhatsAppLinkedNumbers canAdd={canSendMessages} />
 
         {/* Connect with WhatsApp (Embedded Signup / Coexistence) */}
         <WhatsAppEmbeddedSignup

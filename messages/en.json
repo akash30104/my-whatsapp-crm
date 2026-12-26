@@ -328,6 +328,22 @@
         "hoursOnly": "{value} h",
         "days": "{value} d {remainder} h",
         "daysOnly": "{value} d"
+      },
+      "numbers": {
+        "titleOwn": "My WhatsApp numbers",
+        "titleAll": "WhatsApp numbers by agent",
+        "descriptionOwn": "Activity on the numbers you connected, in this period",
+        "descriptionAll": "Who connected each number, and its activity in this period",
+        "manage": "Manage",
+        "empty": "Connect your WhatsApp to see your chats and results here.",
+        "connect": "Connect my WhatsApp",
+        "number": "Number",
+        "connectedBy": "Connected by",
+        "status": "Status",
+        "chats": "Chats",
+        "received": "Received",
+        "sent": "Sent",
+        "unknownOwner": "Former member"
       }
     }
   },
@@ -2128,7 +2144,8 @@
           "connected": "Connected",
           "disconnected": "Offline",
           "logged_out": "Unlinked"
-        }
+        },
+        "linkedBy": "connected by {name}"
       }
     },
     "sections": {
@@ -2992,7 +3009,8 @@
       "unknownError": "Unknown error",
       "invalidRequestBody": "Invalid request body",
       "titleEmpty": "title cannot be empty",
-      "insertFailed": "insert failed"
+      "insertFailed": "insert failed",
+      "chatWithTeammate": "A teammate is already chatting with this contact. Ask an admin to assign the chat to you."
     },
     "account": {
       "apiKeys": {

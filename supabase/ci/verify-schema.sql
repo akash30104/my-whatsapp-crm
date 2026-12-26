@@ -247,6 +247,10 @@ BEGIN
     RAISE EXCEPTION 'normalize_storage_media_urls triggers are missing — migration 069 did not apply';
   END IF;
 
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'set_conversation_agent_access') THEN
+    RAISE EXCEPTION 'set_conversation_agent_access trigger is missing — migration 078 did not apply';
+  END IF;
+
   RAISE NOTICE 'schema verification passed';
 END
 $$;

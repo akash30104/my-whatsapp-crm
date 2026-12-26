@@ -58,7 +58,7 @@ export function OverviewHeader({
   let context: string | null = null
   if (data) {
     const a = data.attention
-    if (needsSetup(data.setup)) context = t('contextSetup')
+    if (data.scope === 'all' && needsSetup(data.setup)) context = t('contextSetup')
     else if (a.waiting > 0 && a.oldestWaitingSince)
       context = t('contextWaiting', {
         count: a.waiting,
@@ -87,7 +87,7 @@ export function OverviewHeader({
         )}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <WhatsAppHealthChip />
+        {data?.scope === 'all' && <WhatsAppHealthChip />}
         <Tabs value={String(range)} onValueChange={(v) => onRangeChange(Number(v) as OverviewRange)}>
           <TabsList aria-label={t('rangeLabel')}>
             {OVERVIEW_RANGES.map((r) => (

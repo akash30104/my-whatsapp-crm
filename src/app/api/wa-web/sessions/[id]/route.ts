@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { gatewayLogout, gatewayStatus, GatewayError } from '@/lib/wa-web/gateway'
-import { SESSION_COLUMNS, waWebAdmin } from '@/lib/wa-web/admin'
+import { SESSION_COLUMNS, canManageNumber, waWebAdmin } from '@/lib/wa-web/admin'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
@@ -10,11 +10,12 @@ type Params = { params: Promise<{ id: string }> }
 
 /**
  * GET /api/wa-web/sessions/:id — live status plus the QR code to scan
- * (admins only: the QR code links a phone to this account).
+ * (admins,
+ * and agents for a number they added: the QR code links a phone).
  */
 export async function GET(_request: Request, { params }: Params) {
   try {
-    const { accountId } = await requireRole('admin')
+    const { accountId, role, userId } = await requireRole('agent')
     const { id } = await params
     if (!UUID_RE.test(id)) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
@@ -24,7 +25,9 @@ export async function GET(_request: Request, { params }: Params) {
       .eq('id', id)
       .eq('account_id', accountId)
       .maybeSingle()
-    if (!session) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    if (!session || !canManageNumber({ role, userId }, session)) {
+      return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    }
 
     try {
       const live = await gatewayStatus(id)
@@ -83,7 +86,7 @@ export async function PATCH(request: Request, { params }: Params) {
  */
 export async function DELETE(_request: Request, { params }: Params) {
   try {
-    const { accountId, userId } = await requireRole('admin')
+    const { accountId, role, userId } = await requireRole('agent')
     const limit = checkRateLimit(`whatsapp-admin:${userId}`, RATE_LIMITS.whatsappAdmin)
     if (!limit.success) return rateLimitResponse(limit)
     const { id } = await params
@@ -92,11 +95,13 @@ export async function DELETE(_request: Request, { params }: Params) {
     const db = waWebAdmin()
     const { data: session } = await db
       .from('wa_web_sessions')
-      .select('id')
+      .select('id, created_by')
       .eq('id', id)
       .eq('account_id', accountId)
       .maybeSingle()
-    if (!session) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    if (!session || !canManageNumber({ role, userId }, session)) {
+      return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    }
 
     try {
       await gatewayLogout(id)

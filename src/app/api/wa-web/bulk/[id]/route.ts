@@ -10,7 +10,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 /** POST /api/wa-web/bulk/:id { action: 'cancel' | 'resume' } (agents+). */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { accountId, userId } = await requireRole('agent')
+    const { supabase, accountId, userId } = await requireRole('agent')
     const limit = checkRateLimit(`wa-web-bulk:${userId}`, RATE_LIMITS.whatsappAdmin)
     if (!limit.success) return rateLimitResponse(limit)
     const { id } = await params
@@ -18,7 +18,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const { action } = (await request.json().catch(() => ({}))) as { action?: string }
 
     const db = waWebAdmin()
-    const { data: bulk } = await db
+    // Read as the caller: RLS hides bulk sends an agent has no part in.
+    const { data: bulk } = await supabase
       .from('wa_web_bulk_sends')
       .select('id, status')
       .eq('id', id)

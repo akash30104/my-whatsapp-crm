@@ -6,18 +6,22 @@ import { waWebAdmin } from '@/lib/wa-web/admin'
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 async function guard(params: Promise<{ id: string }>) {
-  const { accountId, userId } = await requireRole('agent')
+  const { supabase, accountId, userId } = await requireRole('agent')
   const limit = checkRateLimit(`wa-web-reminders:${userId}`, RATE_LIMITS.whatsappAdmin)
   const { id } = await params
-  return { accountId, limit, id }
+  // Read as the caller: RLS hides reminders an agent has no part in.
+  const { data } = UUID_RE.test(id)
+    ? await supabase.from('wa_web_reminders').select('id').eq('id', id).eq('account_id', accountId).maybeSingle()
+    : { data: null }
+  return { accountId, limit, id, visible: !!data }
 }
 
 /** POST /api/wa-web/reminders/:id { action: 'cancel' } (agents+). */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { accountId, limit, id } = await guard(params)
+    const { accountId, limit, id, visible } = await guard(params)
     if (!limit.success) return rateLimitResponse(limit)
-    if (!UUID_RE.test(id)) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    if (!visible) return NextResponse.json({ error: 'Not found' }, { status: 404 })
     const { action } = (await request.json().catch(() => ({}))) as { action?: string }
     if (action !== 'cancel') return NextResponse.json({ error: 'Unknown action' }, { status: 400 })
 
@@ -40,9 +44,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 /** DELETE /api/wa-web/reminders/:id — remove it from the list (agents+). */
 export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const { accountId, limit, id } = await guard(params)
+    const { accountId, limit, id, visible } = await guard(params)
     if (!limit.success) return rateLimitResponse(limit)
-    if (!UUID_RE.test(id)) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    if (!visible) return NextResponse.json({ error: 'Not found' }, { status: 404 })
     const { data } = await waWebAdmin()
       .from('wa_web_reminders')
       .delete()

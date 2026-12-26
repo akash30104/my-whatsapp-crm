@@ -25,6 +25,7 @@ import { AttentionRow } from '@/components/dashboard/attention-row'
 import { CampaignsCard } from '@/components/dashboard/campaigns-card'
 import { KpiRow } from '@/components/dashboard/kpi-row'
 import { MessageVolumeCard } from '@/components/dashboard/message-volume-card'
+import { NumbersCard } from '@/components/dashboard/numbers-card'
 import { OverviewHeader } from '@/components/dashboard/overview-header'
 import { PipelineCard } from '@/components/dashboard/pipeline-card'
 import { ReplyQueueCard } from '@/components/dashboard/reply-queue-card'
@@ -47,7 +48,9 @@ function DashboardPageInner() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const range = parseOverviewRange(searchParams.get('range'))
-  const { defaultCurrency, profile } = useAuth()
+  const { defaultCurrency, profile, user, accountRole } = useAuth()
+  const isAgent = accountRole === 'agent'
+  const userId = user?.id
 
   const [overview, setOverview] = useState<DashboardOverview | null>(null)
   const [failed, setFailed] = useState(false)
@@ -78,11 +81,12 @@ function DashboardPageInner() {
   }, [range, refresh])
 
   useEffect(() => {
-    loadActivity(createClient(), 50)
+    if (!accountRole || !userId) return
+    loadActivity(createClient(), 50, isAgent ? userId : undefined)
       .then(setActivity)
       .catch((err) => console.error('[dashboard] activity failed:', err))
       .finally(() => setActivityLoading(false))
-  }, [])
+  }, [accountRole, isAgent, userId])
 
   useEffect(() => {
     const tick = window.setInterval(() => {
@@ -151,10 +155,11 @@ function DashboardPageInner() {
         onRangeChange={handleRangeChange}
       />
 
-      {data && needsSetup(data.setup) ? (
+      {data && data.scope === 'all' && needsSetup(data.setup) ? (
         <SetupChecklist setup={data.setup} />
       ) : (
         <>
+          {isAgent && <NumbersCard data={data} />}
           <AttentionRow data={data} now={now} onlineCount={onlineCount} />
           <KpiRow data={data} currency={defaultCurrency} />
 
@@ -166,10 +171,14 @@ function DashboardPageInner() {
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
             <PipelineCard data={data} currency={defaultCurrency} />
             <TeamCard data={data} now={now} />
-            <div className="lg:col-span-2 2xl:col-span-1">
-              <CampaignsCard data={data} />
-            </div>
+            {!isAgent && (
+              <div className="lg:col-span-2 2xl:col-span-1">
+                <CampaignsCard data={data} />
+              </div>
+            )}
           </div>
+
+          {!isAgent && data && data.numbers.length > 0 && <NumbersCard data={data} />}
 
           <ActivityFeed items={activity} loading={activityLoading} />
         </>

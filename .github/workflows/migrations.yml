@@ -87,4 +87,8 @@ jobs:
       - name: Check agents see only their own chats
         run: |
           db=$(docker ps --filter name=supabase_db_ --format '{{.Names}}' | head -n 1)
-          docker exec -i "$db" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/ci/agent-scope-checks.sql
+          if ! docker exec -i "$db" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/ci/agent-scope-checks.sql > out.txt 2>&1; then
+            cat out.txt
+            echo "::error::$(grep -m1 -A3 ERROR out.txt | tr '\n' ' ')"
+            exit 1
+          fi

@@ -46,17 +46,17 @@ BEGIN
 END;
 $$;
 
-CREATE FUNCTION pg_temp.be(p_user TEXT) RETURNS VOID LANGUAGE sql AS $$
+CREATE FUNCTION public.ci_be(p_user TEXT) RETURNS VOID LANGUAGE sql AS $$
   SELECT set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true);
 $$;
-CREATE FUNCTION pg_temp.expect(p_what TEXT, p_got BIGINT, p_want BIGINT) RETURNS VOID LANGUAGE plpgsql AS $$
+CREATE FUNCTION public.ci_expect(p_what TEXT, p_got BIGINT, p_want BIGINT) RETURNS VOID LANGUAGE plpgsql AS $$
 BEGIN
   IF p_got IS DISTINCT FROM p_want THEN
     RAISE EXCEPTION '%: got %, expected %', p_what, p_got, p_want;
   END IF;
 END;
 $$;
-GRANT USAGE ON SCHEMA pg_temp TO authenticated;
+GRANT EXECUTE ON FUNCTION public.ci_be(TEXT), public.ci_expect(TEXT, BIGINT, BIGINT) TO authenticated;
 
 SET LOCAL ROLE authenticated;
 
@@ -71,28 +71,28 @@ DECLARE
   v_rows BIGINT;
 BEGIN
   -- Agent 1: own number only, contacts still shared.
-  PERFORM pg_temp.be(v_agent);
-  PERFORM pg_temp.expect('agent chats', (SELECT count(*) FROM conversations), 1);
-  PERFORM pg_temp.expect('agent messages', (SELECT count(*) FROM messages), 1);
-  PERFORM pg_temp.expect('agent numbers', (SELECT count(*) FROM wa_web_sessions), 1);
-  PERFORM pg_temp.expect('agent contacts', (SELECT count(*) FROM contacts), 4);
-  PERFORM pg_temp.expect('agent reminders', (SELECT count(*) FROM wa_web_reminders), 0);
-  PERFORM pg_temp.expect('agent bulk sends', (SELECT count(*) FROM wa_web_bulk_sends), 0);
+  PERFORM public.ci_be(v_agent);
+  PERFORM public.ci_expect('agent chats', (SELECT count(*) FROM conversations), 1);
+  PERFORM public.ci_expect('agent messages', (SELECT count(*) FROM messages), 1);
+  PERFORM public.ci_expect('agent numbers', (SELECT count(*) FROM wa_web_sessions), 1);
+  PERFORM public.ci_expect('agent contacts', (SELECT count(*) FROM contacts), 4);
+  PERFORM public.ci_expect('agent reminders', (SELECT count(*) FROM wa_web_reminders), 0);
+  PERFORM public.ci_expect('agent bulk sends', (SELECT count(*) FROM wa_web_bulk_sends), 0);
   d := public.dashboard_overview(7, 'UTC');
   IF d ->> 'scope' <> 'own' THEN RAISE EXCEPTION 'agent dashboard scope is %', d ->> 'scope'; END IF;
-  PERFORM pg_temp.expect('agent dashboard numbers', jsonb_array_length(d -> 'numbers'), 1);
-  PERFORM pg_temp.expect('agent dashboard team', jsonb_array_length(d -> 'replies' -> 'team'), 1);
-  PERFORM pg_temp.expect('agent dashboard new chats', (d -> 'kpis' ->> 'newConversations')::bigint, 1);
-  PERFORM pg_temp.expect('agent dashboard incoming',
+  PERFORM public.ci_expect('agent dashboard numbers', jsonb_array_length(d -> 'numbers'), 1);
+  PERFORM public.ci_expect('agent dashboard team', jsonb_array_length(d -> 'replies' -> 'team'), 1);
+  PERFORM public.ci_expect('agent dashboard new chats', (d -> 'kpis' ->> 'newConversations')::bigint, 1);
+  PERFORM public.ci_expect('agent dashboard incoming',
     (SELECT sum((s ->> 'incoming')::int) FROM jsonb_array_elements(d -> 'volume' -> 'series') s), 1);
 
   -- An agent cannot take, change or delete someone else's chat.
   UPDATE conversations SET assigned_agent_id = v_agent::uuid WHERE id = v_chat1;
   GET DIAGNOSTICS v_rows = ROW_COUNT;
-  PERFORM pg_temp.expect('agent took a hidden chat', v_rows, 0);
+  PERFORM public.ci_expect('agent took a hidden chat', v_rows, 0);
   DELETE FROM conversations WHERE id = v_chat1;
   GET DIAGNOSTICS v_rows = ROW_COUNT;
-  PERFORM pg_temp.expect('agent deleted a hidden chat', v_rows, 0);
+  PERFORM public.ci_expect('agent deleted a hidden chat', v_rows, 0);
   BEGIN
     INSERT INTO messages (conversation_id, sender_type, sender_id, content_text)
     VALUES (v_chat1, 'agent', v_agent::uuid, 'forged');
@@ -103,43 +103,43 @@ BEGIN
   -- A chat the agent starts is theirs, and agent_access cannot be forged.
   INSERT INTO conversations (user_id, account_id, contact_id, agent_access)
   VALUES (v_agent::uuid, current_setting('ci.account')::uuid, 'c0000000-0000-4000-8000-000000000004', ARRAY[v_agent2::uuid]);
-  PERFORM pg_temp.expect('agent sees the chat they started', (SELECT count(*) FROM conversations), 2);
+  PERFORM public.ci_expect('agent sees the chat they started', (SELECT count(*) FROM conversations), 2);
 
   -- Owner sees everything.
-  PERFORM pg_temp.be(v_owner);
-  PERFORM pg_temp.expect('owner chats', (SELECT count(*) FROM conversations), 4);
-  PERFORM pg_temp.expect('forged access', (SELECT count(*) FROM conversations WHERE v_agent2::uuid = ANY(agent_access)), 0);
-  PERFORM pg_temp.expect('owner messages', (SELECT count(*) FROM messages), 4);
-  PERFORM pg_temp.expect('owner numbers', (SELECT count(*) FROM wa_web_sessions), 3);
+  PERFORM public.ci_be(v_owner);
+  PERFORM public.ci_expect('owner chats', (SELECT count(*) FROM conversations), 4);
+  PERFORM public.ci_expect('forged access', (SELECT count(*) FROM conversations WHERE v_agent2::uuid = ANY(agent_access)), 0);
+  PERFORM public.ci_expect('owner messages', (SELECT count(*) FROM messages), 4);
+  PERFORM public.ci_expect('owner numbers', (SELECT count(*) FROM wa_web_sessions), 3);
   d := public.dashboard_overview(7, 'UTC');
   IF d ->> 'scope' <> 'all' THEN RAISE EXCEPTION 'owner dashboard scope is %', d ->> 'scope'; END IF;
-  PERFORM pg_temp.expect('owner dashboard numbers', jsonb_array_length(d -> 'numbers'), 3);
-  PERFORM pg_temp.expect('owner dashboard new chats', (d -> 'kpis' ->> 'newConversations')::bigint, 4);
+  PERFORM public.ci_expect('owner dashboard numbers', jsonb_array_length(d -> 'numbers'), 3);
+  PERFORM public.ci_expect('owner dashboard new chats', (d -> 'kpis' ->> 'newConversations')::bigint, 4);
 
   -- Assigning a chat shares it.
   UPDATE conversations SET assigned_agent_id = v_agent::uuid WHERE id = v_chat1;
-  PERFORM pg_temp.be(v_agent);
-  PERFORM pg_temp.expect('assigned chat visible', (SELECT count(*) FROM conversations WHERE id = v_chat1), 1);
-  PERFORM pg_temp.expect('assigned chat messages', (SELECT count(*) FROM messages WHERE conversation_id = v_chat1), 1);
+  PERFORM public.ci_be(v_agent);
+  PERFORM public.ci_expect('assigned chat visible', (SELECT count(*) FROM conversations WHERE id = v_chat1), 1);
+  PERFORM public.ci_expect('assigned chat messages', (SELECT count(*) FROM messages WHERE conversation_id = v_chat1), 1);
   -- Passing it on and releasing it work, and do not lock the agent out.
   UPDATE conversations SET assigned_agent_id = v_agent2::uuid WHERE id = v_chat1;
   UPDATE conversations SET assigned_agent_id = NULL WHERE id = v_chat1;
-  PERFORM pg_temp.expect('still visible after release', (SELECT count(*) FROM conversations WHERE id = v_chat1), 1);
-  PERFORM pg_temp.be(v_agent2);
-  PERFORM pg_temp.expect('passed-on chat visible', (SELECT count(*) FROM conversations WHERE id = v_chat1), 1);
+  PERFORM public.ci_expect('still visible after release', (SELECT count(*) FROM conversations WHERE id = v_chat1), 1);
+  PERFORM public.ci_be(v_agent2);
+  PERFORM public.ci_expect('passed-on chat visible', (SELECT count(*) FROM conversations WHERE id = v_chat1), 1);
 
   -- An admin giving it to one agent takes it from the other.
-  PERFORM pg_temp.be(v_owner);
+  PERFORM public.ci_be(v_owner);
   UPDATE conversations SET assigned_agent_id = v_agent2::uuid WHERE id = v_chat1;
-  PERFORM pg_temp.be(v_agent);
-  PERFORM pg_temp.expect('reassigned chat hidden', (SELECT count(*) FROM conversations WHERE id = v_chat1), 0);
+  PERFORM public.ci_be(v_agent);
+  PERFORM public.ci_expect('reassigned chat hidden', (SELECT count(*) FROM conversations WHERE id = v_chat1), 0);
 
   -- Viewers keep their read-only view of everything.
-  PERFORM pg_temp.be(v_viewer);
-  PERFORM pg_temp.expect('viewer chats', (SELECT count(*) FROM conversations), 4);
+  PERFORM public.ci_be(v_viewer);
+  PERFORM public.ci_expect('viewer chats', (SELECT count(*) FROM conversations), 4);
   UPDATE conversations SET status = 'closed';
   GET DIAGNOSTICS v_rows = ROW_COUNT;
-  PERFORM pg_temp.expect('viewer changed chats', v_rows, 0);
+  PERFORM public.ci_expect('viewer changed chats', v_rows, 0);
 
   RAISE NOTICE 'agent scope checks passed';
 END;

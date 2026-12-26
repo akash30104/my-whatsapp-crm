@@ -42,6 +42,41 @@ export async function GET(_request: Request, { params }: Params) {
 }
 
 /**
+ * PATCH /api/wa-web/sessions/:id { ai_enabled } — turn AI auto-replies
+ * on or off for this number (admins, like the rest of the AI setup).
+ */
+export async function PATCH(request: Request, { params }: Params) {
+  try {
+    const { accountId, userId } = await requireRole('admin')
+    const limit = checkRateLimit(`whatsapp-admin:${userId}`, RATE_LIMITS.whatsappAdmin)
+    if (!limit.success) return rateLimitResponse(limit)
+    const { id } = await params
+    if (!UUID_RE.test(id)) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+
+    const body = (await request.json().catch(() => null)) as { ai_enabled?: unknown } | null
+    if (typeof body?.ai_enabled !== 'boolean') {
+      return NextResponse.json({ error: 'ai_enabled must be true or false.' }, { status: 400 })
+    }
+
+    const { data: session, error } = await waWebAdmin()
+      .from('wa_web_sessions')
+      .update({ ai_enabled: body.ai_enabled })
+      .eq('id', id)
+      .eq('account_id', accountId)
+      .select(SESSION_COLUMNS)
+      .maybeSingle()
+    if (error) {
+      console.error('[wa-web] ai switch failed:', error)
+      return NextResponse.json({ error: 'Could not save the change.' }, { status: 500 })
+    }
+    if (!session) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    return NextResponse.json({ session })
+  } catch (err) {
+    return toErrorResponse(err)
+  }
+}
+
+/**
  * DELETE /api/wa-web/sessions/:id — unlink the number (logs the CRM out
  * of that WhatsApp) and remove it. Its chats stay in the inbox; replies
  * to them then need a linked number again.

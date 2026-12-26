@@ -27,6 +27,8 @@ interface DispatchArgs {
    *  a typing indicator (which also marks it read) is shown while the
    *  reply is generated. Optional so older callers keep working. */
   inboundMessageId?: string
+  /** The QR-linked number the message arrived on. Unset for Meta. */
+  linkedNumberId?: string
 }
 
 /**
@@ -39,6 +41,7 @@ interface DispatchArgs {
  *
  * Eligibility gates (any → silent no-op):
  *   - AI off / auto-reply disabled for the account
+ *   - the AI is switched off for the linked number the message came in on
  *   - a human agent is assigned (they own the thread)
  *   - auto-reply was disabled for this conversation (prior handoff)
  *   - the per-conversation reply cap is reached
@@ -57,6 +60,7 @@ export async function dispatchInboundToAiReply(
     contactId,
     configOwnerUserId,
     inboundMessageId,
+    linkedNumberId,
   } = args
 
   try {
@@ -64,6 +68,23 @@ export async function dispatchInboundToAiReply(
 
     const config = await loadAiConfig(db, accountId)
     if (!config || !config.autoReplyEnabled) return
+
+    // Checked before the greeting wake-up below, so a "hi" never turns
+    // the AI back on for a number the owner switched off. If the switch
+    // can't be read, stay quiet rather than reply on an "off" number.
+    if (linkedNumberId) {
+      const { data: number, error: numberErr } = await db
+        .from('wa_web_sessions')
+        .select('ai_enabled')
+        .eq('id', linkedNumberId)
+        .eq('account_id', accountId)
+        .maybeSingle()
+      if (numberErr) {
+        console.error('[ai auto-reply] number switch lookup failed:', numberErr)
+        return
+      }
+      if (number?.ai_enabled !== true) return
+    }
 
     // Deterministic, user-configured responders win over the LLM — the
     // caller already excludes messages a Flow consumed. Message-level

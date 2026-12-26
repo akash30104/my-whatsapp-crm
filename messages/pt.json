@@ -2538,6 +2538,7 @@
     "description": "Seu agente de IA com chave própria — configure-o e experimente na Área de testes antes que ele responda aos clientes na caixa de entrada.",
     "tabPlayground": "Área de testes",
     "tabSetup": "Configuração",
+    "tabNumbers": "Números conectados",
     "tabUsage": "Uso",
     "playground": {
       "title": "Área de testes",
@@ -2552,6 +2553,23 @@
       "notConfigured": "Nenhum agente configurado ainda — conclua a Configuração primeiro.",
       "noReply": "Não foi possível obter uma resposta.",
       "unreachable": "Não foi possível conectar ao agente."
+    },
+    "numbers": {
+      "title": "Números conectados",
+      "description": "Escolha em quais números do WhatsApp o agente de IA responde. Quando está desligado para um número, as conversas continuam chegando à caixa de entrada e sua equipe responde.",
+      "loadFailed": "Não foi possível carregar os números.",
+      "saveFailed": "Não foi possível salvar a alteração.",
+      "turnedOn": "A IA está ligada para {label}.",
+      "turnedOff": "A IA está desligada para {label}.",
+      "masterOff": "A resposta automática da IA está desligada em toda a conta, então a IA não responde em nenhum destes números.",
+      "goToSetup": "Ligar em Configuração",
+      "empty": "Nenhum número vinculado ainda.",
+      "linkNumber": "Vincular um número",
+      "aiOn": "IA ligada",
+      "aiOff": "IA desligada",
+      "toggleLabel": "Respostas da IA em {label}",
+      "notConnected": "A IA não pode responder até este número se conectar de novo.",
+      "adminOnly": "Só um administrador pode alterar estes botões."
     },
     "usage": {
       "title": "Uso de tokens",

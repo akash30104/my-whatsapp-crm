@@ -12,7 +12,7 @@ export function waWebAdmin(): SupabaseClient {
 }
 
 export const SESSION_COLUMNS =
-  'id, label, phone, display_name, status, last_error, connected_at, created_at'
+  'id, label, phone, display_name, status, last_error, connected_at, created_at, ai_enabled'
 
 /** Max linked numbers per account — keeps one account from overloading the gateway. */
 export const MAX_SESSIONS_PER_ACCOUNT = 20

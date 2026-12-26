@@ -246,6 +246,7 @@ export async function handleLinkedMessage(
       contactId,
       configOwnerUserId: userId,
       inboundMessageId: m.id,
+      linkedNumberId: session.id,
     })
   }
 

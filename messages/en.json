@@ -2538,6 +2538,7 @@
     "description": "Your bring-your-own-key AI agent — set it up, then test it in the playground before it replies to customers in the inbox.",
     "tabPlayground": "Playground",
     "tabSetup": "Setup",
+    "tabNumbers": "Connected numbers",
     "tabUsage": "Usage",
     "playground": {
       "title": "Playground",
@@ -2552,6 +2553,23 @@
       "notConfigured": "No agent configured yet — finish Setup first.",
       "noReply": "Couldn't get a reply.",
       "unreachable": "Couldn't reach the agent."
+    },
+    "numbers": {
+      "title": "Connected numbers",
+      "description": "Choose which WhatsApp numbers the AI agent replies on. When it is off for a number, its chats still arrive in the inbox and your team replies.",
+      "loadFailed": "Could not load the numbers.",
+      "saveFailed": "Could not save the change.",
+      "turnedOn": "AI is on for {label}.",
+      "turnedOff": "AI is off for {label}.",
+      "masterOff": "AI auto-reply is off for the whole account, so the AI replies on none of these numbers.",
+      "goToSetup": "Turn it on in Setup",
+      "empty": "No numbers linked yet.",
+      "linkNumber": "Link a number",
+      "aiOn": "AI on",
+      "aiOff": "AI off",
+      "toggleLabel": "AI replies on {label}",
+      "notConnected": "The AI cannot reply until this number is connected again.",
+      "adminOnly": "Only an admin can change these switches."
     },
     "usage": {
       "title": "Token usage",

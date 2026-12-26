@@ -14,6 +14,7 @@ const h = vi.hoisted(() => ({
     conv: null as Record<string, unknown> | null,
     autoResponders: [] as { id: string }[],
     claim: true as boolean,
+    number: { data: null, error: null } as { data: { ai_enabled: boolean } | null; error: unknown },
     updatePayload: null as Record<string, unknown> | null,
     updates: [] as { payload: Record<string, unknown>; isNull: string[] }[],
     rpcCalls: [] as { name: string; args: unknown }[],
@@ -43,6 +44,14 @@ vi.mock('./admin-client', () => ({
           in: () => chain,
           limit: () =>
             Promise.resolve({ data: h.state.autoResponders, error: null }),
+        }
+        return chain
+      }
+      if (table === 'wa_web_sessions') {
+        const chain = {
+          select: () => chain,
+          eq: () => chain,
+          maybeSingle: () => Promise.resolve(h.state.number),
         }
         return chain
       }
@@ -251,6 +260,31 @@ describe('dispatchInboundToAiReply — eligibility gates', () => {
     }
     await dispatchInboundToAiReply(ARGS)
     expect(h.engineSendText).not.toHaveBeenCalled()
+  })
+
+  describe('AI switch per linked number', () => {
+    const LINKED = { ...ARGS, linkedNumberId: 'num-1' }
+
+    it('replies when the number is switched on', async () => {
+      h.state.number = { data: { ai_enabled: true }, error: null }
+      await dispatchInboundToAiReply(LINKED)
+      expect(h.engineSendText).toHaveBeenCalled()
+    })
+
+    it('stays quiet when switched off, and "hi" does not wake a paused chat', async () => {
+      h.state.number = { data: { ai_enabled: false }, error: null }
+      h.state.conv = { assigned_agent_id: 'human-1', ai_autoreply_disabled: true, ai_reply_count: 3 }
+      await dispatchInboundToAiReply(LINKED)
+      expect(h.generateReply).not.toHaveBeenCalled()
+      expect(h.engineSendText).not.toHaveBeenCalled()
+      expect(h.state.updates).toEqual([])
+    })
+
+    it('stays quiet when the switch cannot be read', async () => {
+      h.state.number = { data: null, error: { message: 'down' } }
+      await dispatchInboundToAiReply(LINKED)
+      expect(h.engineSendText).not.toHaveBeenCalled()
+    })
   })
 
   it('skips when there is nothing to reply to', async () => {

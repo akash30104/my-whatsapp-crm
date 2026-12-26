@@ -2538,6 +2538,7 @@
     "description": "직접 키를 가져오는 AI 에이전트입니다 — 설정을 마친 뒤, 받은 편지함에서 고객에게 답하기 전에 플레이그라운드에서 테스트해 보세요.",
     "tabPlayground": "플레이그라운드",
     "tabSetup": "설정",
+    "tabNumbers": "연결된 번호",
     "tabUsage": "사용량",
     "playground": {
       "title": "플레이그라운드",
@@ -2552,6 +2553,23 @@
       "notConfigured": "아직 에이전트가 설정되지 않았습니다 — 먼저 설정을 완료하세요.",
       "noReply": "답변을 받을 수 없습니다.",
       "unreachable": "에이전트에 연결할 수 없습니다."
+    },
+    "numbers": {
+      "title": "연결된 번호",
+      "description": "AI 에이전트가 답장할 WhatsApp 번호를 선택하세요. 번호에서 AI를 꺼도 대화는 받은편지함에 계속 도착하며 팀이 답장합니다.",
+      "loadFailed": "번호를 불러오지 못했습니다.",
+      "saveFailed": "변경 사항을 저장하지 못했습니다.",
+      "turnedOn": "{label}의 AI를 켰습니다.",
+      "turnedOff": "{label}의 AI를 껐습니다.",
+      "masterOff": "계정 전체의 AI 자동 답장이 꺼져 있어 어떤 번호에서도 AI가 답장하지 않습니다.",
+      "goToSetup": "설정에서 켜기",
+      "empty": "아직 연결된 번호가 없습니다.",
+      "linkNumber": "번호 연결",
+      "aiOn": "AI 켜짐",
+      "aiOff": "AI 꺼짐",
+      "toggleLabel": "{label}의 AI 답장",
+      "notConnected": "이 번호가 다시 연결될 때까지 AI가 답장할 수 없습니다.",
+      "adminOnly": "관리자만 이 스위치를 변경할 수 있습니다."
     },
     "usage": {
       "title": "토큰 사용량",

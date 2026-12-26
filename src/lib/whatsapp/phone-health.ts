@@ -1,3 +1,5 @@
+import type { LinkedSummary } from '@/lib/wa-web/linked-summary'
+
 export type QualityRating = 'GREEN' | 'YELLOW' | 'RED' | 'UNKNOWN'
 
 export type MessagingLimit =
@@ -5,10 +7,13 @@ export type MessagingLimit =
   | { kind: 'unlimited' }
 
 export interface PhoneHealth {
-  state: 'connected' | 'disconnected' | 'unavailable'
+  /** 'linked': no Meta API, but numbers linked by QR code are online. */
+  state: 'connected' | 'linked' | 'disconnected' | 'unavailable'
   displayPhoneNumber: string | null
   quality: QualityRating
   limit: MessagingLimit | null
+  /** Only when state is 'linked'. */
+  linked?: LinkedSummary
 }
 
 export function parseQualityRating(raw: string | null | undefined): QualityRating {

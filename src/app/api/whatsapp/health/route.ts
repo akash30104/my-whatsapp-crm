@@ -7,6 +7,7 @@ import {
   parseQualityRating,
   type PhoneHealth,
 } from '@/lib/whatsapp/phone-health'
+import { linkedSummary } from '@/lib/wa-web/linked-summary'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 
 const CACHE_HEADERS = { 'Cache-Control': 'private, max-age=300' }
@@ -34,7 +35,23 @@ export async function GET() {
       .eq('account_id', accountId)
       .maybeSingle()
 
-    if (!config || config.status !== 'connected' || !config.phone_number_id) {
+    // Without a Meta number, the numbers linked by QR code decide. Not
+    // cached: they go on and off while someone is setting them up.
+    if (!config?.phone_number_id) {
+      const { data: sessions } = await supabase
+        .from('wa_web_sessions')
+        .select('phone, status')
+        .eq('account_id', accountId)
+      const linked = linkedSummary(sessions ?? [])
+      return NextResponse.json(
+        (linked.connected > 0
+          ? { state: 'linked', ...EMPTY, linked }
+          : { state: 'disconnected', ...EMPTY }) satisfies PhoneHealth,
+        { headers: { 'Cache-Control': 'no-store' } },
+      )
+    }
+
+    if (config.status !== 'connected') {
       return reply({ state: 'disconnected', ...EMPTY })
     }
 

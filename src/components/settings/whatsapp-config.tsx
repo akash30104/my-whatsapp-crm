@@ -25,6 +25,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Switch } from '@/components/ui/switch';
 import { SettingsPanelHead } from './settings-panel-head';
 import { WhatsAppEmbeddedSignup } from './whatsapp-embedded-signup';
+import type { LinkedSummary } from '@/lib/wa-web/linked-summary';
 import { WhatsAppLinkedNumbers } from './whatsapp-linked-numbers';
 import {
   Accordion,
@@ -64,6 +65,7 @@ type WabaSubscription = {
 
 export function WhatsAppConfig() {
   const t = useTranslations('Settings.whatsapp');
+  const tHealth = useTranslations('Dashboard.overview.health');
   const supabase = createClient();
   // After multi-user, whatsapp_config is one-row-per-account, not
   // one-row-per-user. We pull `accountId` straight off the auth
@@ -86,6 +88,7 @@ export function WhatsAppConfig() {
   const [showToken, setShowToken] = useState(false);
   const [config, setConfig] = useState<WhatsAppConfigType | null>(null);
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('unknown');
+  const [linked, setLinked] = useState<LinkedSummary>({ connected: 0, total: 0 });
   const [resetReason, setResetReason] = useState<ResetReason>(null);
   const [statusMessage, setStatusMessage] = useState<string>('');
   // Structured details of the last failed Meta call (health check or
@@ -123,6 +126,8 @@ export function WhatsAppConfig() {
   // in the row). When false, the saved config is metadata-only and
   // Meta will silently drop every inbound event — that's the
   // multi-number bug that prompted this work.
+  // Works through QR-linked numbers alone; Meta was never set up.
+  const linkedOnly = !config && linked.connected > 0;
   const isRegistered = Boolean(config?.registered_at);
   const lastRegistrationError = config?.last_registration_error ?? null;
 
@@ -605,20 +610,25 @@ export function WhatsAppConfig() {
         {/* Connection Status */}
         <Alert className="bg-card border-border">
           <div className="flex items-center gap-2">
-            {connectionStatus === 'connected' ? (
+            {connectionStatus === 'connected' || linkedOnly ? (
               <CheckCircle2 className="size-4 text-primary" />
             ) : (
               <XCircle className="size-4 text-red-500" />
             )}
             <AlertTitle className="text-foreground mb-0">
-              {connectionStatus === 'connected' ? t('credentialsValid') : t('notConnected')}
+              {connectionStatus === 'connected'
+                ? t('credentialsValid')
+                : linkedOnly
+                  ? tHealth(linked.connected < linked.total ? 'linkedPartial' : 'linked', { ...linked })
+                  : t('notConnected')}
             </AlertTitle>
           </div>
           <AlertDescription className="text-muted-foreground">
             {connectionStatus === 'connected'
               ? t('connectedDesc')
-              : statusMessage ||
-                t('notConnectedDesc')}
+              : linkedOnly
+                ? t('linkedOnlyDesc')
+                : statusMessage || t('notConnectedDesc')}
           </AlertDescription>
           {connectionStatus === 'connected' && wabaSubscription?.checked && (
             <p
@@ -636,7 +646,7 @@ export function WhatsAppConfig() {
                   : wabaSubscription.error}
             </p>
           )}
-          {connectionStatus !== 'connected' && statusMeta && renderMetaDetails(statusMeta)}
+          {connectionStatus !== 'connected' && !linkedOnly && statusMeta && renderMetaDetails(statusMeta)}
         </Alert>
 
         {/* Registration Status — the "is it actually live?" check.
@@ -743,7 +753,7 @@ export function WhatsAppConfig() {
         )}
 
         {/* Numbers linked by QR code (wa-gateway) */}
-        <WhatsAppLinkedNumbers canAdd={canSendMessages} />
+        <WhatsAppLinkedNumbers canAdd={canSendMessages} onLoaded={setLinked} />
 
         {/* Connect with WhatsApp (Embedded Signup / Coexistence) */}
         <WhatsAppEmbeddedSignup

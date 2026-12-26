@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ChevronRight, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { linkedSummary } from '@/lib/wa-web/linked-summary';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
@@ -119,19 +120,31 @@ export function SettingsOverview({
     // WhatsApp connection status — slower, independent.
     (async () => {
       setWhatsappLoading(true);
-      const [row, health] = await Promise.allSettled([
+      const [row, health, sessions] = await Promise.allSettled([
         supabase
           .from('whatsapp_config')
           .select('phone_number_id')
           .eq('account_id', acctId)
           .maybeSingle(),
         fetch('/api/whatsapp/config', { cache: 'no-store' }).then((r) => r.json()),
+        supabase.from('wa_web_sessions').select('phone, status').eq('account_id', acctId),
       ]);
       if (cancelled) return;
-      setWhatsapp({
-        configured: row.status === 'fulfilled' && !!row.value.data?.phone_number_id,
-        connected: health.status === 'fulfilled' && !!health.value?.connected,
-      });
+      const metaSetUp = row.status === 'fulfilled' && !!row.value.data?.phone_number_id;
+      const linked = linkedSummary(
+        sessions.status === 'fulfilled' ? (sessions.value.data ?? []) : [],
+      );
+      setWhatsapp(
+        metaSetUp
+          ? {
+              configured: true,
+              connected: health.status === 'fulfilled' && !!health.value?.connected,
+            }
+          : {
+              configured: linked.total > 0,
+              connected: linked.total > 0 && linked.connected === linked.total,
+            },
+      );
       setWhatsappLoading(false);
     })();
 

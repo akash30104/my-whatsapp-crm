@@ -155,7 +155,9 @@
         "perDay": "{count}/dia",
         "unlimited": "Sem limite diário",
         "disconnected": "WhatsApp não conectado",
-        "unavailable": "Não foi possível verificar seu número"
+        "unavailable": "Não foi possível verificar seu número",
+        "linked": "{connected, plural, one {# número conectado} other {# números conectados}}",
+        "linkedPartial": "{connected} de {total} números conectados"
       },
       "attention": {
         "waiting": "Aguardando resposta",
@@ -2160,7 +2162,8 @@
           "logged_out": "Desvinculado"
         },
         "linkedBy": "conectado por {name}"
-      }
+      },
+      "linkedOnlyDesc": "Seus números estão vinculados por código QR. A API oficial da Meta é opcional e não está configurada."
     },
     "sections": {
       "overview": "Visão geral",

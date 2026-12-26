@@ -155,7 +155,9 @@
         "perDay": "하루 {count}",
         "unlimited": "일일 한도 없음",
         "disconnected": "WhatsApp 연결 안 됨",
-        "unavailable": "번호 상태를 확인하지 못했습니다"
+        "unavailable": "번호 상태를 확인하지 못했습니다",
+        "linked": "{connected, plural, other {번호 #개 연결됨}}",
+        "linkedPartial": "번호 {total}개 중 {connected}개 연결됨"
       },
       "attention": {
         "waiting": "답장 대기",
@@ -2160,7 +2162,8 @@
           "logged_out": "연결 해제됨"
         },
         "linkedBy": "{name} 님이 연결"
-      }
+      },
+      "linkedOnlyDesc": "QR 코드로 번호가 연결되어 있습니다. 공식 Meta API는 선택 사항이며 설정되어 있지 않습니다."
     },
     "sections": {
       "overview": "개요",

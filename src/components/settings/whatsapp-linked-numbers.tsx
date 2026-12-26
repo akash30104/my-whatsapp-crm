@@ -13,6 +13,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Loader2, QrCode, Trash2, RefreshCw, Smartphone, AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { linkedSummary, type LinkedSummary } from '@/lib/wa-web/linked-summary';
 import { HelpTip } from '@/components/onboarding/help-tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -41,7 +42,14 @@ const STATUS_CLASS: Record<SessionRow['status'], string> = {
   logged_out: 'bg-muted text-muted-foreground',
 };
 
-export function WhatsAppLinkedNumbers({ canAdd }: { canAdd: boolean }) {
+export function WhatsAppLinkedNumbers({
+  canAdd,
+  onLoaded,
+}: {
+  canAdd: boolean;
+  /** Keep it stable: a new function loads the list again. */
+  onLoaded?: (summary: LinkedSummary) => void;
+}) {
   const t = useTranslations('Settings.whatsapp.linked');
   const [sessions, setSessions] = useState<SessionRow[]>([]);
   const [configured, setConfigured] = useState(true);
@@ -58,11 +66,12 @@ export function WhatsAppLinkedNumbers({ canAdd }: { canAdd: boolean }) {
       if (!res.ok) return;
       const data = await res.json();
       setSessions(data.sessions ?? []);
+      onLoaded?.(linkedSummary(data.sessions ?? []));
       setConfigured(data.gateway_configured !== false);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [onLoaded]);
 
   useEffect(() => {
     void load();

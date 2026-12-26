@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 let storedConfig: Record<string, unknown> | null = null
+let sessions: { phone: string | null; status: string }[] = []
 const getPhoneNumberHealth = vi.fn()
 
 vi.mock('@/lib/auth/account', async () => {
@@ -13,10 +14,10 @@ vi.mock('@/lib/auth/account', async () => {
       role: 'viewer',
       account: { id: 'acct-1', name: 'Acme' },
       supabase: {
-        from: () => {
+        from: (table: string) => {
           const b: Record<string, unknown> = {}
           b.select = () => b
-          b.eq = () => b
+          b.eq = () => (table === 'wa_web_sessions' ? Promise.resolve({ data: sessions, error: null }) : b)
           b.maybeSingle = async () => ({ data: storedConfig, error: null })
           return b
         },
@@ -34,6 +35,7 @@ import { GET } from './route'
 
 beforeEach(() => {
   storedConfig = null
+  sessions = []
   getPhoneNumberHealth.mockReset()
 })
 
@@ -42,6 +44,27 @@ describe('GET /api/whatsapp/health', () => {
     const res = await GET()
     expect(await res.json()).toMatchObject({ state: 'disconnected', quality: 'UNKNOWN', limit: null })
     expect(getPhoneNumberHealth).not.toHaveBeenCalled()
+  })
+
+  it('reports linked numbers when Meta is not set up', async () => {
+    sessions = [
+      { phone: '911', status: 'connected' },
+      { phone: '912', status: 'disconnected' },
+    ]
+    const res = await GET()
+    expect(await res.json()).toMatchObject({ state: 'linked', linked: { connected: 1, total: 2 } })
+    expect(res.headers.get('Cache-Control')).toBe('no-store')
+  })
+
+  it('stays disconnected when every linked number is offline', async () => {
+    sessions = [{ phone: '911', status: 'logged_out' }]
+    expect(await (await GET()).json()).toMatchObject({ state: 'disconnected' })
+  })
+
+  it('does not hide a broken Meta number behind linked numbers', async () => {
+    storedConfig = { phone_number_id: 'pn-1', access_token: 'enc', status: 'disconnected' }
+    sessions = [{ phone: '911', status: 'connected' }]
+    expect(await (await GET()).json()).toMatchObject({ state: 'disconnected' })
   })
 
   it('returns the quality rating and messaging limit from Meta', async () => {

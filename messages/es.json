@@ -13,7 +13,8 @@
     "noAccount": "¿No tienes una cuenta?",
     "createAccount": "Crear cuenta",
     "linkExpired": "Ese enlace expiró. Para restablecer la contraseña, usa “¿Olvidaste tu contraseña?” y pide uno nuevo; si estabas confirmando tu correo, regístrate de nuevo.",
-    "linkInvalid": "No se pudo iniciar sesión con ese enlace. Si estabas confirmando tu correo, es posible que ya esté verificado; inicia sesión abajo. Para restablecer la contraseña, pide un enlace nuevo y ábrelo en el mismo navegador desde el que lo solicitaste."
+    "linkInvalid": "No se pudo iniciar sesión con ese enlace. Si estabas confirmando tu correo, es posible que ya esté verificado; inicia sesión abajo. Para restablecer la contraseña, pide un enlace nuevo y ábrelo en el mismo navegador desde el que lo solicitaste.",
+    "inviteOnly": "¿Primera vez aquí? Pide un enlace de invitación a tu administrador."
   },
   "Sidebar": {
     "title": "Plant Green Inertia CRM",
@@ -2468,9 +2469,7 @@
     "checkEmailDesc": "Enviamos un enlace de confirmación a <strong>{email}</strong>. Revisa tu bandeja de entrada y haz clic en el enlace para verificar tu cuenta.",
     "backToSignIn": "Volver a iniciar sesión",
     "titleJoin": "Crear cuenta y unirse",
-    "title": "Crear cuenta",
     "descJoin": "Verifica tu correo y luego acepta la invitación para unirte a tu equipo.",
-    "desc": "Empieza a usar Plant Green Inertia CRM",
     "fullNameLabel": "Nombre completo",
     "fullNamePlaceholder": "Juan Pérez",
     "emailLabel": "Correo electrónico",
@@ -2482,7 +2481,10 @@
     "creating": "Creando cuenta...",
     "submit": "Crear cuenta",
     "haveAccount": "¿Ya tienes una cuenta?",
-    "signIn": "Iniciar sesión"
+    "signIn": "Iniciar sesión",
+    "inviteOnlyTitle": "El registro es solo con invitación",
+    "inviteOnlyDesc": "Pide a tu administrador un enlace de invitación y ábrelo para crear tu acceso.",
+    "inviteInvalid": "Este enlace de invitación caducó o ya se usó para crear un acceso. Pide uno nuevo a tu administrador."
   },
   "ForgotPasswordPage": {
     "checkEmailTitle": "Revisa tu correo",
@@ -2535,7 +2537,6 @@
     "signOutFailed": "No se pudo cerrar sesión. Intenta recargar la página.",
     "verifying": "Verificando invitación…",
     "tryAgain": "Intentar de nuevo",
-    "createNewAccount": "Crear una cuenta nueva en su lugar",
     "signIn": "Iniciar sesión",
     "invitedTo": "Te invitaron a <account>{name}</account>",
     "joinAs": "Te unirás como <badge>{role}</badge>. Enlace válido hasta {date}.",

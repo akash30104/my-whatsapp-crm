@@ -239,11 +239,10 @@ export default function JoinPage() {
         <CardContent className="flex flex-col gap-2">
           {/* For server_error the failure is transient — the network
               flapped or the peek endpoint hiccupped. Try-again is
-              the right primary action; the "create account" /
-              "sign in" links stay as secondary options. Other
-              failure reasons (not_found / used / expired) are
-              terminal for this token, so no retry — just the
-              signup/sign-in escape hatches. */}
+              the right primary action; "sign in" stays as the
+              secondary option. Other failure reasons (not_found /
+              used / expired) are terminal for this token, so only
+              sign-in is left: sign-up needs a valid invite. */}
           {RETRYABLE_PEEK_FAIL_REASONS.has(peek.reason) ? (
             <>
               <Button
@@ -252,27 +251,19 @@ export default function JoinPage() {
               >
                 {t('tryAgain')}
               </Button>
-              <Link href="/signup">
-                <Button
-                  variant="outline"
-                  className="w-full border-border text-muted-foreground hover:bg-muted hover:text-foreground"
-                >
-                  {t('createNewAccount')}
-                </Button>
-              </Link>
-            </>
-          ) : (
-            <>
-              <Link href="/signup">
-                <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
-                  {t('createNewAccount')}
-                </Button>
-              </Link>
               <Link href="/login">
                 <Button
                   variant="outline"
                   className="w-full border-border text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
+                  {t('signIn')}
+                </Button>
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link href="/login">
+                <Button className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
                   {t('signIn')}
                 </Button>
               </Link>

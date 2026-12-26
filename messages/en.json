@@ -13,7 +13,8 @@
     "noAccount": "Don't have an account?",
     "createAccount": "Create account",
     "linkExpired": "That link has expired. For a password reset, use “Forgot password?” to request a new one; if you were confirming your email, sign up again.",
-    "linkInvalid": "That link couldn’t be used to sign you in. If you were confirming your email, it may already be verified — just sign in below. For a password reset, request a new link and open it in the same browser you requested it from."
+    "linkInvalid": "That link couldn’t be used to sign you in. If you were confirming your email, it may already be verified — just sign in below. For a password reset, request a new link and open it in the same browser you requested it from.",
+    "inviteOnly": "New here? Ask your admin for an invite link."
   },
   "Sidebar": {
     "title": "Plant Green Inertia CRM",
@@ -2468,9 +2469,7 @@
     "checkEmailDesc": "We've sent a confirmation link to <strong>{email}</strong>. Please check your inbox and click the link to verify your account.",
     "backToSignIn": "Back to sign in",
     "titleJoin": "Create account & join",
-    "title": "Create account",
     "descJoin": "Verify your email, then accept the invitation to join your team.",
-    "desc": "Get started with Plant Green Inertia CRM",
     "fullNameLabel": "Full name",
     "fullNamePlaceholder": "John Doe",
     "emailLabel": "Email",
@@ -2482,7 +2481,10 @@
     "creating": "Creating account...",
     "submit": "Create account",
     "haveAccount": "Already have an account?",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "inviteOnlyTitle": "Sign-up is by invite only",
+    "inviteOnlyDesc": "Ask your admin for an invite link, then open it to create your login.",
+    "inviteInvalid": "This invite link has expired or was already used to create a login. Ask your admin for a new one."
   },
   "ForgotPasswordPage": {
     "checkEmailTitle": "Check your email",
@@ -2535,7 +2537,6 @@
     "signOutFailed": "Could not sign out. Try refreshing the page.",
     "verifying": "Verifying invitation…",
     "tryAgain": "Try again",
-    "createNewAccount": "Create a new account instead",
     "signIn": "Sign in",
     "invitedTo": "You're invited to <account>{name}</account>",
     "joinAs": "You'll join as <badge>{role}</badge>. Link valid until {date}.",

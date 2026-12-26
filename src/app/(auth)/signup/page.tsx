@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { inviteHashForSignup } from "@/lib/auth/invite-hash";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,6 +51,7 @@ function SignupPageInner() {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!inviteToken) return;
 
     if (password !== confirmPassword) {
       setError(t("passwordsMismatch"));
@@ -73,9 +75,7 @@ function SignupPageInner() {
     // for a session and forwards to `next` (issue #592). Supabase still
     // has to allow this origin under Authentication → URL Configuration
     // → Redirect URLs; see docs/auth-emails.md.
-    const next = inviteToken
-      ? `/join/${encodeURIComponent(inviteToken)}`
-      : "/dashboard";
+    const next = `/join/${encodeURIComponent(inviteToken)}`;
     const emailRedirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
 
     const { data, error } = await supabase.auth.signUp({
@@ -84,21 +84,23 @@ function SignupPageInner() {
       options: {
         data: {
           full_name: fullName,
+          // Without a valid invite the database refuses the new user.
+          invite_hash: await inviteHashForSignup(inviteToken),
         },
         emailRedirectTo,
       },
     });
 
     if (error) {
-      setError(error.message);
+      // The database refusing the invite reaches us only as this text.
+      setError(/database error/i.test(error.message) ? t("inviteInvalid") : error.message);
       setLoading(false);
       return;
     }
 
     // With email confirmation off in Supabase the new user is already
-    // signed in and no email is sent, so go straight on: invited people
-    // to the Accept step, everyone else to the dashboard. Full load so
-    // middleware and AuthProvider pick up the new session.
+    // signed in and no email is sent, so go straight on to the Accept
+    // step. Full load so middleware and AuthProvider pick up the new session.
     if (data.session) {
       window.location.href = next;
       return;
@@ -107,6 +109,25 @@ function SignupPageInner() {
     setSuccess(true);
     setLoading(false);
   };
+
+  if (!inviteToken) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+        <Card className="w-full max-w-md border-border bg-card">
+          <CardHeader className="items-center text-center">
+            <BrandLogo className="mx-auto mb-2 h-20" />
+            <CardTitle className="text-xl text-foreground">{t("inviteOnlyTitle")}</CardTitle>
+            <CardDescription className="text-muted-foreground">{t("inviteOnlyDesc")}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Link href="/login">
+              <Button className="h-10 w-full">{t("backToSignIn")}</Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   if (success) {
     return (
@@ -130,11 +151,7 @@ function SignupPageInner() {
           </CardHeader>
           <CardContent>
             <Link
-              href={
-                inviteToken
-                  ? `/login?invite=${encodeURIComponent(inviteToken)}`
-                  : "/login"
-              }
+              href={`/login?invite=${encodeURIComponent(inviteToken)}`}
             >
               <Button
                 variant="outline"
@@ -153,18 +170,14 @@ function SignupPageInner() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <Card className="w-full max-w-md border-border bg-card">
         <CardHeader className="items-center text-center">
-          {inviteToken ? (
-            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-              <UsersRound className="h-6 w-6 text-primary" />
-            </div>
-          ) : (
-            <BrandLogo className="mx-auto mb-2 h-20" />
-          )}
+          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+            <UsersRound className="h-6 w-6 text-primary" />
+          </div>
           <CardTitle className="text-xl text-foreground">
-            {inviteToken ? t("titleJoin") : t("title")}
+            {t("titleJoin")}
           </CardTitle>
           <CardDescription className="text-muted-foreground">
-            {inviteToken ? t("descJoin") : t("desc")}
+            {t("descJoin")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -247,11 +260,7 @@ function SignupPageInner() {
           <p className="mt-6 text-center text-sm text-muted-foreground">
             {t("haveAccount")}{" "}
             <Link
-              href={
-                inviteToken
-                  ? `/login?invite=${encodeURIComponent(inviteToken)}`
-                  : "/login"
-              }
+              href={`/login?invite=${encodeURIComponent(inviteToken)}`}
               className="text-primary hover:text-primary/80"
             >
               {t("signIn")}

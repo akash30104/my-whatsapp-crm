@@ -13,7 +13,8 @@
     "noAccount": "계정이 없으신가요?",
     "createAccount": "계정 만들기",
     "linkExpired": "링크가 만료되었습니다. 비밀번호를 재설정하려면 “비밀번호를 잊으셨나요?”에서 새 링크를 요청하세요. 이메일 인증 중이었다면 다시 가입해 주세요.",
-    "linkInvalid": "이 링크로는 로그인할 수 없습니다. 이메일 인증 중이었다면 이미 인증이 완료되었을 수 있으니 아래에서 로그인하세요. 비밀번호 재설정은 새 링크를 요청한 뒤 요청한 브라우저에서 열어 주세요."
+    "linkInvalid": "이 링크로는 로그인할 수 없습니다. 이메일 인증 중이었다면 이미 인증이 완료되었을 수 있으니 아래에서 로그인하세요. 비밀번호 재설정은 새 링크를 요청한 뒤 요청한 브라우저에서 열어 주세요.",
+    "inviteOnly": "처음이신가요? 관리자에게 초대 링크를 요청하세요."
   },
   "Sidebar": {
     "title": "Plant Green Inertia CRM",
@@ -2468,9 +2469,7 @@
     "checkEmailDesc": "<strong>{email}</strong>로 확인 링크를 보냈습니다. 받은 편지함에서 링크를 클릭해 계정을 인증하세요.",
     "backToSignIn": "로그인으로 돌아가기",
     "titleJoin": "계정 만들고 참여하기",
-    "title": "계정 만들기",
     "descJoin": "이메일을 인증한 뒤 초대를 수락해 팀에 참여하세요.",
-    "desc": "WhatsApp용 Plant Green Inertia CRM을 시작하세요",
     "fullNameLabel": "이름",
     "fullNamePlaceholder": "홍길동",
     "emailLabel": "이메일",
@@ -2482,7 +2481,10 @@
     "creating": "계정 만드는 중...",
     "submit": "계정 만들기",
     "haveAccount": "이미 계정이 있으신가요?",
-    "signIn": "로그인"
+    "signIn": "로그인",
+    "inviteOnlyTitle": "초대를 받은 사람만 가입할 수 있습니다",
+    "inviteOnlyDesc": "관리자에게 초대 링크를 요청한 뒤 링크를 열어 계정을 만드세요.",
+    "inviteInvalid": "이 초대 링크는 만료되었거나 이미 가입에 사용되었습니다. 관리자에게 새 링크를 요청하세요."
   },
   "ForgotPasswordPage": {
     "checkEmailTitle": "이메일을 확인하세요",
@@ -2535,7 +2537,6 @@
     "signOutFailed": "로그아웃할 수 없습니다. 페이지를 새로 고쳐 보세요.",
     "verifying": "초대 확인 중…",
     "tryAgain": "다시 시도",
-    "createNewAccount": "대신 새 계정 만들기",
     "signIn": "로그인",
     "invitedTo": "<account>{name}</account>에 초대되었습니다",
     "joinAs": "<badge>{role}</badge> 역할로 참여합니다. 링크는 {date}까지 유효합니다.",

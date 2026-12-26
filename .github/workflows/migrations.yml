@@ -92,3 +92,13 @@ jobs:
             echo "::error::$(grep -m1 -A3 ERROR out.txt | tr '\n' ' ')"
             exit 1
           fi
+
+      - name: Check sign-up needs a valid invite
+        run: |
+          db=$(docker ps --filter name=supabase_db_ --format '{{.Names}}' | head -n 1)
+          if ! { docker exec -i "$db" psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/ci/invite-signup-setup.sql &&
+            docker exec -i -e PGPASSWORD=postgres "$db" psql -h 127.0.0.1 -U supabase_auth_admin -d postgres -v ON_ERROR_STOP=1 < supabase/ci/invite-signup-checks.sql; } > out.txt 2>&1; then
+            cat out.txt
+            echo "::error::$(grep -m1 -iA3 error out.txt | tr '\n' ' ')"
+            exit 1
+          fi

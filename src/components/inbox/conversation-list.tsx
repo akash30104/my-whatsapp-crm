@@ -25,6 +25,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { GatedButton } from "@/components/ui/gated-button";
 import { useCan } from "@/hooks/use-can";
+import { HelpTip } from "@/components/onboarding/help-tip";
 import { RenameNumbersDialog, type NamedNumber } from "@/components/inbox/rename-numbers-dialog";
 
 interface ConversationListProps {
@@ -334,6 +335,7 @@ export function ConversationList({
           </DropdownMenu>
 
           {linkedNumbers.length > 0 && (
+            <span data-tour="number-filter" className="inline-flex items-center">
             <DropdownMenu>
               <DropdownMenuTrigger
                 className={cn(
@@ -381,6 +383,8 @@ export function ConversationList({
                 )}
               </DropdownMenuContent>
             </DropdownMenu>
+            <HelpTip id="numberFilter" />
+            </span>
           )}
           {renaming && (
             <RenameNumbersDialog

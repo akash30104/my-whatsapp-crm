@@ -193,6 +193,7 @@ export default function BroadcastsPage() {
             canAct={canCreate}
             gateReason={tGate('reasons.createBroadcasts')}
             onClick={() => router.push('/broadcasts/bulk')}
+            data-tour="bulk-message"
             variant="outline"
           >
             <Send className="h-4 w-4" />

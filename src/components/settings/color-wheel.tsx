@@ -55,7 +55,7 @@ export function ColorWheel({
   const full = hsvToHex({ ...hsv, v: 1 });
 
   return (
-    <div className="flex flex-col items-center gap-6 rounded-lg border border-border bg-card p-5 sm:flex-row">
+    <div data-tour="color-wheel" className="flex flex-col items-center gap-6 rounded-lg border border-border bg-card p-5 sm:flex-row">
       <div
         role="slider"
         tabIndex={0}

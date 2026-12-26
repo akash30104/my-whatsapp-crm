@@ -61,7 +61,10 @@
     "menuProfile": "Profile",
     "menuSettings": "Settings",
     "menuSignOut": "Sign out",
-    "protection": "Account protection"
+    "protection": "Account protection",
+    "flows": "Flows",
+    "aiAgents": "AI Agents",
+    "menuTour": "Take the app tour"
   },
   "ModeToggle": {
     "switchMode": "Switch to {mode} mode"
@@ -3334,5 +3337,191 @@
     "failedAction": "Something went wrong.",
     "banner": "Campaigns are paused for account protection.",
     "review": "Review"
+  },
+  "Onboarding": {
+    "welcome": {
+      "title": "Welcome to Plant Green Inertia CRM",
+      "titleName": "Welcome, {name}",
+      "text": "All your WhatsApp chats, contacts and messages in one place, shared with your team.",
+      "featuresTitle": "What you can do here",
+      "featuresText": "Four things your team will use every day.",
+      "features": {
+        "inbox": {
+          "title": "Team inbox",
+          "text": "Answer customers from every connected WhatsApp number."
+        },
+        "bulk": {
+          "title": "Bulk messages",
+          "text": "Send one message to many people, one by one, with a pause between each."
+        },
+        "reminders": {
+          "title": "Reminders",
+          "text": "Choose a time and the message goes out by itself."
+        },
+        "ai": {
+          "title": "AI replies",
+          "text": "Let AI answer customers, on the numbers you choose."
+        }
+      },
+      "startTitle": "Your first steps",
+      "start": {
+        "admin": {
+          "intro": "You manage this account, so start here.",
+          "one": "Connect a WhatsApp number by scanning a QR code.",
+          "two": "Reply to a customer from the inbox.",
+          "three": "Invite your team and give each person a role."
+        },
+        "agent": {
+          "intro": "You see your own chats and results.",
+          "one": "Connect your WhatsApp by scanning a QR code.",
+          "two": "Reply to your customers from the inbox.",
+          "three": "Follow your results on the dashboard."
+        },
+        "viewer": {
+          "intro": "Your role can look at everything, but not change it.",
+          "one": "See how the team is doing on the dashboard.",
+          "two": "Read customer chats in the inbox.",
+          "three": "Need to reply? Ask an admin to change your role."
+        }
+      },
+      "page": "Page {current} of {total}",
+      "skip": "Skip",
+      "back": "Back",
+      "next": "Next",
+      "startTour": "Start the tour"
+    },
+    "tour": {
+      "progress": "Step {current} of {total}",
+      "skip": "Skip tour",
+      "back": "Back",
+      "next": "Next",
+      "finish": "Finish",
+      "steps": {
+        "dashboard": {
+          "title": "Dashboard",
+          "text": "See who is waiting for a reply, how fast you answer, and how each number is doing."
+        },
+        "connect": {
+          "title": "Connect WhatsApp",
+          "text": "Click Link a number, then scan the QR code with your phone: WhatsApp → Linked devices → Link a device."
+        },
+        "inbox": {
+          "title": "Inbox",
+          "text": "Every customer chat arrives here. Open one to reply, add notes or assign it to a teammate."
+        },
+        "numberFilter": {
+          "title": "Choose a number",
+          "text": "With more than one number, use this filter to see one number at a time. Admins can also rename numbers here."
+        },
+        "contacts": {
+          "title": "Contacts",
+          "text": "Everyone who messages you is saved here. You can also import a CSV file."
+        },
+        "bulk": {
+          "title": "Bulk message",
+          "text": "Paste numbers or upload a CSV to message many people. Only write to people who agreed to hear from you."
+        },
+        "reminders": {
+          "title": "Reminders",
+          "text": "Write a message, pick a date and time, and it is sent for you."
+        },
+        "ai": {
+          "title": "AI Agents",
+          "text": "Set up the AI, test it in the Playground, then turn it on or off for each number."
+        },
+        "protection": {
+          "title": "Account protection",
+          "text": "Campaigns pause here when a number has a problem. It also keeps the list of people who agreed or said STOP."
+        },
+        "team": {
+          "title": "Your team",
+          "text": "Invite people and choose a role. Agents see only their own chats; admins see everything."
+        },
+        "appearance": {
+          "title": "Your colours",
+          "text": "Pick any colour for the app on the wheel. It changes only on your device."
+        },
+        "help": {
+          "title": "Help is always here",
+          "text": "Tap any ? to see what a feature does. You can also start this tour again from here."
+        }
+      }
+    },
+    "tips": {
+      "dashboard": {
+        "title": "Dashboard",
+        "text": "Shows waiting chats, reply speed and message counts. Change the period at the top to compare."
+      },
+      "inbox": {
+        "title": "Inbox",
+        "text": "All customer chats. Use the filters to find unread chats or chats waiting for a reply. If you reply yourself, the AI can step back from that chat."
+      },
+      "notifications": {
+        "title": "Notifications",
+        "text": "You get a notification when a teammate assigns a chat to you."
+      },
+      "contacts": {
+        "title": "Contacts",
+        "text": "Your customer list, shared with the whole team. Use tags to group people."
+      },
+      "pipelines": {
+        "title": "Pipelines",
+        "text": "Track each deal from first contact to won. Drag a card to the next stage."
+      },
+      "broadcasts": {
+        "title": "Broadcasts",
+        "text": "Bulk message sends plain text from a linked number. New broadcast uses approved templates and needs the official WhatsApp API."
+      },
+      "reminders": {
+        "title": "Reminders",
+        "text": "Messages sent by themselves at the time you choose. The number must be connected at that time."
+      },
+      "protection": {
+        "title": "Account protection",
+        "text": "If a number logs out, campaigns stop until someone checks the phone and resumes them. This lowers problems but cannot promise a number is never blocked."
+      },
+      "automations": {
+        "title": "Automations",
+        "text": "Simple rules: when something happens, do this. For example, when a message contains \"price\", send a reply."
+      },
+      "flows": {
+        "title": "Flows",
+        "text": "Conversations with buttons. The customer taps an option and gets the next answer."
+      },
+      "agents": {
+        "title": "AI Agents",
+        "text": "The AI uses your own API key and the knowledge you add. Test it in the Playground before customers talk to it."
+      },
+      "settings": {
+        "title": "Settings",
+        "text": "Your profile, colours, WhatsApp numbers and team. Some sections are only for admins."
+      },
+      "numberFilter": {
+        "title": "Filter by number",
+        "text": "Shows chats from one WhatsApp number only. Admins can choose Edit names to rename numbers for the whole team."
+      },
+      "bulkMessage": {
+        "title": "Before you send",
+        "text": "Messages go out one by one with a gap of about 30 seconds, and you can close the page. Write only to people who agreed: WhatsApp can block numbers that people report."
+      },
+      "numbersCard": {
+        "title": "Your numbers",
+        "text": "Shows if each number is connected and how many messages it sent and received. If one is not connected, click Manage."
+      },
+      "linkNumbers": {
+        "title": "Linked numbers",
+        "text": "Works with WhatsApp and WhatsApp Business. Whoever adds a number owns its chats, so each agent should add their own from their own login."
+      },
+      "aiNumbers": {
+        "title": "AI for each number",
+        "text": "On: the AI can answer chats on that number. Off: messages still arrive and your team replies. New numbers start with AI on."
+      },
+      "teamRoles": {
+        "title": "Roles",
+        "text": "Admin: sees and changes everything. Agent: own chats and numbers only. Viewer: can look but not change anything."
+      }
+    },
+    "helpAbout": "Help: {title}",
+    "takeTour": "Take the app tour"
   }
 }

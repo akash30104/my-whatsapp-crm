@@ -13,7 +13,7 @@ export function SettingsPanelHead({
   action,
   className,
 }: {
-  title: string;
+  title: ReactNode;
   description?: ReactNode;
   action?: ReactNode;
   className?: string;

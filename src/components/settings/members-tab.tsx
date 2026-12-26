@@ -74,6 +74,7 @@ import {
 } from '@/components/presence/presence-dot';
 import { InviteMemberDialog } from './invite-member-dialog';
 import { LeaveAccountCard } from './leave-account-card';
+import { HelpTip } from '@/components/onboarding/help-tip';
 import { SettingsPanelHead } from './settings-panel-head';
 import { ROLE_META } from './role-meta';
 
@@ -284,11 +285,16 @@ export function MembersTab() {
   return (
     <section className="animate-in fade-in-50 space-y-6 duration-200">
       <SettingsPanelHead
-        title={t('title')}
+        title={
+          <span className="flex items-center gap-1">
+            {t('title')}
+            <HelpTip id="teamRoles" />
+          </span>
+        }
         description={t('description')}
         action={
           <RequireRole min="admin">
-            <Button onClick={() => setInviteOpen(true)}>
+            <Button data-tour="invite-member" onClick={() => setInviteOpen(true)}>
               <Plus className="size-4" />
               {t('inviteMember')}
             </Button>

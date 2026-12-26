@@ -61,7 +61,10 @@
     "menuProfile": "Perfil",
     "menuSettings": "Configuración",
     "menuSignOut": "Cerrar sesión",
-    "protection": "Protección de la cuenta"
+    "protection": "Protección de la cuenta",
+    "flows": "Flujos",
+    "aiAgents": "Agentes de IA",
+    "menuTour": "Ver el recorrido de la app"
   },
   "ModeToggle": {
     "switchMode": "Cambiar al modo {mode}"
@@ -3334,5 +3337,191 @@
     "failedAction": "Algo salió mal.",
     "banner": "Las campañas están en pausa para proteger la cuenta.",
     "review": "Revisar"
+  },
+  "Onboarding": {
+    "welcome": {
+      "title": "Te damos la bienvenida a Plant Green Inertia CRM",
+      "titleName": "Hola, {name}",
+      "text": "Todos tus chats, contactos y mensajes de WhatsApp en un solo lugar, compartidos con tu equipo.",
+      "featuresTitle": "Qué puedes hacer aquí",
+      "featuresText": "Cuatro cosas que tu equipo usará cada día.",
+      "features": {
+        "inbox": {
+          "title": "Bandeja del equipo",
+          "text": "Responde a los clientes desde todos los números de WhatsApp conectados."
+        },
+        "bulk": {
+          "title": "Mensajes masivos",
+          "text": "Envía un mensaje a muchas personas, uno a uno, con una pausa entre cada envío."
+        },
+        "reminders": {
+          "title": "Recordatorios",
+          "text": "Elige la hora y el mensaje se envía solo."
+        },
+        "ai": {
+          "title": "Respuestas con IA",
+          "text": "Deja que la IA responda en los números que elijas."
+        }
+      },
+      "startTitle": "Tus primeros pasos",
+      "start": {
+        "admin": {
+          "intro": "Administras esta cuenta, así que empieza por aquí.",
+          "one": "Conecta un número de WhatsApp escaneando un código QR.",
+          "two": "Responde a un cliente desde la bandeja.",
+          "three": "Invita a tu equipo y asigna un rol a cada persona."
+        },
+        "agent": {
+          "intro": "Ves tus propios chats y resultados.",
+          "one": "Conecta tu WhatsApp escaneando un código QR.",
+          "two": "Responde a tus clientes desde la bandeja.",
+          "three": "Sigue tus resultados en el panel."
+        },
+        "viewer": {
+          "intro": "Tu rol puede ver todo, pero no cambiarlo.",
+          "one": "Mira cómo va el equipo en el panel.",
+          "two": "Lee los chats de clientes en la bandeja.",
+          "three": "¿Necesitas responder? Pide a un administrador que cambie tu rol."
+        }
+      },
+      "page": "Página {current} de {total}",
+      "skip": "Omitir",
+      "back": "Atrás",
+      "next": "Siguiente",
+      "startTour": "Empezar el recorrido"
+    },
+    "tour": {
+      "progress": "Paso {current} de {total}",
+      "skip": "Omitir recorrido",
+      "back": "Atrás",
+      "next": "Siguiente",
+      "finish": "Terminar",
+      "steps": {
+        "dashboard": {
+          "title": "Panel",
+          "text": "Mira quién espera respuesta, qué tan rápido contestas y cómo va cada número."
+        },
+        "connect": {
+          "title": "Conecta WhatsApp",
+          "text": "Haz clic en Vincular un número y escanea el código QR con tu teléfono: WhatsApp → Dispositivos vinculados → Vincular un dispositivo."
+        },
+        "inbox": {
+          "title": "Bandeja",
+          "text": "Aquí llegan todos los chats de clientes. Abre uno para responder, añadir notas o asignarlo a alguien del equipo."
+        },
+        "numberFilter": {
+          "title": "Elige un número",
+          "text": "Si tienes varios números, usa este filtro para ver uno a la vez. Los administradores también pueden cambiarles el nombre aquí."
+        },
+        "contacts": {
+          "title": "Contactos",
+          "text": "Aquí se guarda todo el que te escribe. También puedes importar un archivo CSV."
+        },
+        "bulk": {
+          "title": "Mensaje masivo",
+          "text": "Pega números o sube un CSV para escribir a muchas personas. Escribe solo a quienes aceptaron recibir tus mensajes."
+        },
+        "reminders": {
+          "title": "Recordatorios",
+          "text": "Escribe un mensaje, elige fecha y hora, y se envía por ti."
+        },
+        "ai": {
+          "title": "Agentes de IA",
+          "text": "Configura la IA, pruébala en el área de pruebas y actívala o desactívala en cada número."
+        },
+        "protection": {
+          "title": "Protección de la cuenta",
+          "text": "Las campañas se pausan aquí cuando un número tiene un problema. También guarda quién aceptó y quién dijo STOP."
+        },
+        "team": {
+          "title": "Tu equipo",
+          "text": "Invita a personas y elige un rol. Los agentes ven solo sus chats; los administradores ven todo."
+        },
+        "appearance": {
+          "title": "Tus colores",
+          "text": "Elige cualquier color para la app en la rueda. Solo cambia en tu dispositivo."
+        },
+        "help": {
+          "title": "La ayuda siempre está aquí",
+          "text": "Toca cualquier ? para ver qué hace una función. También puedes repetir este recorrido desde aquí."
+        }
+      }
+    },
+    "tips": {
+      "dashboard": {
+        "title": "Panel",
+        "text": "Muestra chats en espera, velocidad de respuesta y número de mensajes. Cambia el periodo arriba para comparar."
+      },
+      "inbox": {
+        "title": "Bandeja de entrada",
+        "text": "Todos los chats de clientes. Usa los filtros para encontrar chats sin leer o en espera de respuesta. Si respondes tú, la IA puede apartarse de ese chat."
+      },
+      "notifications": {
+        "title": "Notificaciones",
+        "text": "Recibes una notificación cuando alguien del equipo te asigna un chat."
+      },
+      "contacts": {
+        "title": "Contactos",
+        "text": "Tu lista de clientes, compartida con todo el equipo. Usa etiquetas para agrupar personas."
+      },
+      "pipelines": {
+        "title": "Pipelines",
+        "text": "Sigue cada negocio desde el primer contacto hasta ganarlo. Arrastra una tarjeta a la siguiente etapa."
+      },
+      "broadcasts": {
+        "title": "Difusiones",
+        "text": "El mensaje masivo envía texto desde un número vinculado. La nueva difusión usa plantillas aprobadas y necesita la API oficial de WhatsApp."
+      },
+      "reminders": {
+        "title": "Recordatorios",
+        "text": "Mensajes que se envían solos a la hora que elijas. El número debe estar conectado en ese momento."
+      },
+      "protection": {
+        "title": "Protección de la cuenta",
+        "text": "Si un número cierra sesión, las campañas se detienen hasta que alguien revise el teléfono y las reanude. Reduce problemas, pero no garantiza que un número nunca sea bloqueado."
+      },
+      "automations": {
+        "title": "Automatizaciones",
+        "text": "Reglas simples: cuando pase algo, haz esto. Por ejemplo, si un mensaje contiene \"precio\", envía una respuesta."
+      },
+      "flows": {
+        "title": "Flujos",
+        "text": "Conversaciones con botones. El cliente toca una opción y recibe la siguiente respuesta."
+      },
+      "agents": {
+        "title": "Agentes de IA",
+        "text": "La IA usa tu propia clave de API y la información que añadas. Pruébala antes de que hable con clientes."
+      },
+      "settings": {
+        "title": "Configuración",
+        "text": "Tu perfil, colores, números de WhatsApp y equipo. Algunas secciones son solo para administradores."
+      },
+      "numberFilter": {
+        "title": "Filtrar por número",
+        "text": "Muestra solo los chats de un número de WhatsApp. Los administradores pueden elegir Editar nombres para cambiarlos para todo el equipo."
+      },
+      "bulkMessage": {
+        "title": "Antes de enviar",
+        "text": "Los mensajes salen uno a uno con unos 30 segundos de pausa, y puedes cerrar la página. Escribe solo a quienes aceptaron: WhatsApp puede bloquear números denunciados."
+      },
+      "numbersCard": {
+        "title": "Tus números",
+        "text": "Muestra si cada número está conectado y cuántos mensajes envió y recibió."
+      },
+      "linkNumbers": {
+        "title": "Números vinculados",
+        "text": "Funciona con WhatsApp y WhatsApp Business. Los chats pertenecen a quien añade el número, así que cada agente debe añadir el suyo desde su propia cuenta."
+      },
+      "aiNumbers": {
+        "title": "IA en cada número",
+        "text": "Activada: la IA puede responder en ese número. Desactivada: los mensajes llegan y responde tu equipo. Los números nuevos empiezan con la IA activada."
+      },
+      "teamRoles": {
+        "title": "Roles",
+        "text": "Administrador: ve y cambia todo. Agente: solo sus chats y números. Lector: puede ver, pero no cambiar nada."
+      }
+    },
+    "helpAbout": "Ayuda: {title}",
+    "takeTour": "Ver el recorrido de la app"
   }
 }

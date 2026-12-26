@@ -11,6 +11,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { AlertTriangle, Loader2, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { HelpTip } from '@/components/onboarding/help-tip';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 
@@ -79,7 +80,10 @@ export function AiConnectedNumbers({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t('title')}</CardTitle>
+        <CardTitle className="flex items-center gap-1">
+          {t('title')}
+          <HelpTip id="aiNumbers" />
+        </CardTitle>
         <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">

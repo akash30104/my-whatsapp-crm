@@ -13,6 +13,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Loader2, QrCode, Trash2, RefreshCw, Smartphone, AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { HelpTip } from '@/components/onboarding/help-tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -174,6 +175,7 @@ export function WhatsAppLinkedNumbers({ canAdd }: { canAdd: boolean }) {
         <CardTitle className="text-foreground flex items-center gap-2">
           <Smartphone className="h-5 w-5" />
           {t('title')}
+          <HelpTip id="linkNumbers" />
         </CardTitle>
         <CardDescription className="text-muted-foreground">{t('description')}</CardDescription>
       </CardHeader>
@@ -279,7 +281,7 @@ export function WhatsAppLinkedNumbers({ canAdd }: { canAdd: boolean }) {
         )}
 
         {canAdd && (
-          <div className="flex flex-col gap-2 sm:flex-row">
+          <div data-tour="link-number" className="flex flex-col gap-2 sm:flex-row">
             <Input
               value={label}
               onChange={(e) => setLabel(e.target.value)}

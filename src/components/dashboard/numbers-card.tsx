@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useFormatter, useTranslations } from 'next-intl'
 
+import { HelpTip } from '@/components/onboarding/help-tip'
 import { buttonVariants } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -20,7 +21,10 @@ export function NumbersCard({ data }: { data: DashboardOverview | null }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t(own ? 'titleOwn' : 'titleAll')}</CardTitle>
+        <CardTitle className="flex items-center gap-1">
+          {t(own ? 'titleOwn' : 'titleAll')}
+          <HelpTip id="numbersCard" />
+        </CardTitle>
         <CardDescription>{t(own ? 'descriptionOwn' : 'descriptionAll')}</CardDescription>
         <CardAction>
           <Link href="/settings?tab=whatsapp" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>

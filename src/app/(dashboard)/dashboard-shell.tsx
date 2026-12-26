@@ -8,6 +8,7 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { ProtectionBanner } from "@/components/layout/protection-banner";
 import { AccountAccessAlert } from "@/components/layout/account-access-alert";
+import { OnboardingProvider } from "@/components/onboarding/onboarding-provider";
 import { PresenceHeartbeat } from "@/components/presence/presence-heartbeat";
 import { BrowserNotificationsListener } from "@/components/notifications/browser-notifications-listener";
 
@@ -16,7 +17,7 @@ import { BrowserNotificationsListener } from "@/components/notifications/browser
 // client components can't export Next's metadata object.
 
 function DashboardShellInner({ children }: { children: React.ReactNode }) {
-  const { user, loading } = useAuth();
+  const { user, loading, profile, accountRole } = useAuth();
   const router = useRouter();
   const t = useTranslations("DashboardShell");
 
@@ -45,6 +46,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
   if (!user) return null;
 
   return (
+    <OnboardingProvider key={user.id} userId={user.id} role={accountRole} name={profile?.full_name ?? null}>
     <div className="flex h-screen overflow-hidden bg-background">
       {/* Reports this tab's online/away presence once we know a user is
           signed in. Headless — renders nothing. */}
@@ -65,6 +67,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
         </main>
       </div>
     </div>
+    </OnboardingProvider>
   );
 }
 

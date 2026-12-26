@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
-import { LogOut, Menu, Settings as SettingsIcon, User } from "lucide-react";
+import { LogOut, Map as MapIcon, Menu, Settings as SettingsIcon, User } from "lucide-react";
 import {
   Avatar,
   AvatarFallback,
@@ -16,6 +16,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { HelpTip, type HelpTipId } from "@/components/onboarding/help-tip";
+import { useStartTour } from "@/components/onboarding/onboarding-provider";
 import { ModeToggle } from "@/components/layout/mode-toggle";
 
 const pageTitles: Record<string, string> = {
@@ -28,6 +31,8 @@ const pageTitles: Record<string, string> = {
   "/reminders": "reminders",
   "/protection": "protection",
   "/automations": "automations",
+  "/flows": "flows",
+  "/agents": "aiAgents",
   "/settings": "settings",
 };
 
@@ -52,6 +57,8 @@ export function Header({ onOpenSidebar }: HeaderProps) {
   const pathname = usePathname();
   const { profile, signOut } = useAuth();
   const titleKey = getPageTitleKey(pathname);
+  const helpId = (titleKey === "aiAgents" ? "agents" : titleKey) as HelpTipId;
+  const startTour = useStartTour();
 
   const initial =
     profile?.full_name?.charAt(0)?.toUpperCase() ??
@@ -73,6 +80,17 @@ export function Header({ onOpenSidebar }: HeaderProps) {
         <h1 className="truncate text-base font-semibold text-foreground sm:text-lg">
           {t(titleKey as string)}
         </h1>
+        <span data-tour="page-help" className="flex shrink-0">
+          {/* Keyed so each page keeps its own "not opened yet" dot. */}
+          <HelpTip key={helpId} id={helpId}>
+            {startTour && (
+              <Button size="sm" variant="outline" className="w-fit" onClick={startTour}>
+                <MapIcon className="size-4" />
+                {t("menuTour")}
+              </Button>
+            )}
+          </HelpTip>
+        </span>
       </div>
 
       <div className="flex items-center gap-1 sm:gap-2">
@@ -134,6 +152,15 @@ export function Header({ onOpenSidebar }: HeaderProps) {
             <SettingsIcon className="size-4" />
             {t("menuSettings")}
           </DropdownMenuItem>
+          {startTour && (
+            <DropdownMenuItem
+              onClick={startTour}
+              className="text-popover-foreground focus:bg-accent focus:text-accent-foreground"
+            >
+              <MapIcon className="size-4" />
+              {t("menuTour")}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuSeparator className="bg-border" />
           <DropdownMenuItem
             onClick={signOut}

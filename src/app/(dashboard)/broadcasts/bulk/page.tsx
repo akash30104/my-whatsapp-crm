@@ -12,6 +12,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { AlertTriangle, ArrowLeft, Loader2, Pause, Play, Send, Square } from 'lucide-react';
+import { HelpTip } from '@/components/onboarding/help-tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -185,7 +186,10 @@ export default function BulkMessagePage() {
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>
-          <h1 className="text-2xl font-bold text-foreground">{t('title')}</h1>
+          <div className="flex items-center gap-1">
+            <h1 className="text-2xl font-bold text-foreground">{t('title')}</h1>
+            <HelpTip id="bulkMessage" />
+          </div>
           <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
         </div>
       </div>

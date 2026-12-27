@@ -33,7 +33,7 @@
     "beta": "Beta",
     "unreadConversations": "{count} unread {count, plural, =1 {conversation} other {conversations}}",
     "unreadNotifications": "{count} unread {count, plural, =1 {notification} other {notifications}}",
-    "roleOwner": "Owner",
+    "roleOwner": "Founder",
     "roleAdmin": "Admin",
     "roleAgent": "Agent",
     "roleViewer": "Viewer",
@@ -72,7 +72,7 @@
   },
   "AccountAccess": {
     "unlinkedTitle": "This user is not linked to an account",
-    "unlinkedBody": "Nothing you change will be saved while this is unresolved — the database rejects every write from a user with no account or role. If you were invited to a team, ask the owner to re-send the invitation. On a self-hosted install, check that the account-bootstrap migration ran for this user.",
+    "unlinkedBody": "Nothing you change will be saved while this is unresolved — the database rejects every write from a user with no account or role. If you were invited to a team, ask the founder to re-send the invitation. On a self-hosted install, check that the account-bootstrap migration ran for this user.",
     "errorTitle": "Could not load your permissions",
     "errorBody": "Your account role did not load, so every action is treated as read-only and changes will not save. Check your connection and try again.",
     "retry": "Retry"
@@ -1800,7 +1800,7 @@
       "thisAccount": "this account",
       "leaveTitle": "Leave this account",
       "leaveDescription": "Stop being a member of this account. You'll keep your login and continue in your own personal account.",
-      "ownerCannotLeave": "As the owner, you can't leave this account. Transfer ownership to another member first.",
+      "ownerCannotLeave": "As the founder, you can't leave this account. Transfer ownership to another member first.",
       "leaveBtn": "Leave account",
       "leaveDialogTitle": "Leave {account}?",
       "leaveDialogDesc": "You'll lose access to this account's conversations, contacts and settings right away, and conversations assigned to you will be unassigned. You'll continue in your own personal account. To come back, an admin has to invite you again.",
@@ -1998,7 +1998,7 @@
       "agentHint": "Use features; no settings",
       "viewer": "Viewer",
       "viewerHint": "Read-only across the app",
-      "owner": "Owner",
+      "owner": "Founder",
       "ownerHint": "Full control over account and billing"
     },
     "whatsapp": {
@@ -2372,7 +2372,7 @@
     "aiConfig": {
       "title": "Agent setup",
       "description": "Bring your own OpenAI, Anthropic, or OpenAI-compatible API key. Plant Green Inertia CRM calls the provider directly with your key — no per-seat AI fees, and your data stays yours. This powers AI-drafted replies in the inbox, the auto-reply bot, and the Playground.",
-      "adminOnlyConfig": "Only admins and owners can change the AI configuration.",
+      "adminOnlyConfig": "Only admins and founders can change the AI configuration.",
       "loadFailed": "Failed to load AI configuration",
       "providerAndKey": "Provider & key",
       "encryptionNotice": "Your key is encrypted at rest (AES-256-GCM) and never shown again after saving.",
@@ -2820,7 +2820,7 @@
       "notLinked": "Profile is not linked to an account",
       "requiresRole": "This action requires the ''{min}'' role or higher",
       "roleNames": {
-        "owner": "owner",
+        "owner": "founder",
         "admin": "admin",
         "agent": "agent",
         "viewer": "viewer"
@@ -3053,7 +3053,7 @@
         "loadFailed": "Failed to load members",
         "updateFailed": "Failed to update member",
         "roleInvalid": "'role' must be one of owner, admin, agent, viewer",
-        "useTransferOwnership": "Use POST /api/account/transfer-ownership to promote a member to owner"
+        "useTransferOwnership": "Use POST /api/account/transfer-ownership to promote a member to founder"
       },
       "nameMustBeString": "'name' must be a string",
       "nameEmpty": "Account name cannot be empty",
@@ -3062,7 +3062,7 @@
       "transferFailed": "Failed to transfer ownership",
       "newOwnerInvalid": "'newOwnerUserId' must be a valid UUID",
       "leave": {
-        "ownerCannotLeave": "The account owner cannot leave; transfer ownership first",
+        "ownerCannotLeave": "The account founder cannot leave; transfer ownership first",
         "failed": "Failed to leave the account"
       }
     },

@@ -33,7 +33,7 @@
     "beta": "Beta",
     "unreadConversations": "{count} {count, plural, =1 {conversa não lida} other {conversas não lidas}}",
     "unreadNotifications": "{count} {count, plural, =1 {notificação não lida} other {notificações não lidas}}",
-    "roleOwner": "Proprietário",
+    "roleOwner": "Fundador",
     "roleAdmin": "Administrador",
     "roleAgent": "Agente",
     "roleViewer": "Visualizador",
@@ -72,7 +72,7 @@
   },
   "AccountAccess": {
     "unlinkedTitle": "Este usuário não está vinculado a uma conta",
-    "unlinkedBody": "Nada do que você alterar será salvo enquanto isso não for resolvido — o banco de dados rejeita toda gravação de um usuário sem conta ou função. Se você foi convidado para uma equipe, peça ao proprietário para reenviar o convite. Em uma instalação própria, verifique se a migração de bootstrap da conta foi executada para este usuário.",
+    "unlinkedBody": "Nada do que você alterar será salvo enquanto isso não for resolvido — o banco de dados rejeita toda gravação de um usuário sem conta ou função. Se você foi convidado para uma equipe, peça ao fundador para reenviar o convite. Em uma instalação própria, verifique se a migração de bootstrap da conta foi executada para este usuário.",
     "errorTitle": "Não foi possível carregar suas permissões",
     "errorBody": "A função da sua conta não foi carregada, então toda ação é tratada como somente leitura e as alterações não serão salvas. Verifique sua conexão e tente novamente.",
     "retry": "Tentar novamente"
@@ -1800,7 +1800,7 @@
       "thisAccount": "esta conta",
       "leaveTitle": "Sair desta conta",
       "leaveDescription": "Deixe de ser membro desta conta. Você mantém seu login e continua na sua própria conta pessoal.",
-      "ownerCannotLeave": "Como proprietário, você não pode sair desta conta. Transfira a propriedade para outro membro primeiro.",
+      "ownerCannotLeave": "Como fundador, você não pode sair desta conta. Transfira a propriedade para outro membro primeiro.",
       "leaveBtn": "Sair da conta",
       "leaveDialogTitle": "Sair de {account}?",
       "leaveDialogDesc": "Você perderá imediatamente o acesso às conversas, contatos e configurações desta conta, e as conversas atribuídas a você ficarão sem responsável. Você continuará na sua própria conta pessoal. Para voltar, um administrador precisará convidá-lo novamente.",
@@ -1998,7 +1998,7 @@
       "agentHint": "Usa os recursos; sem configurações",
       "viewer": "Visualizador",
       "viewerHint": "Somente leitura em todo o app",
-      "owner": "Proprietário",
+      "owner": "Fundador",
       "ownerHint": "Controle total da conta e do faturamento"
     },
     "whatsapp": {
@@ -2372,7 +2372,7 @@
     "aiConfig": {
       "title": "Configuração do agente",
       "description": "Use sua própria chave da OpenAI, Anthropic ou de uma API compatível com OpenAI. O Plant Green Inertia CRM acessa o provedor diretamente com sua chave — sem cobrança de IA por usuário, e seus dados continuam sob seu controle. Essa configuração é usada nas respostas redigidas por IA na caixa de entrada, no bot de resposta automática e na Área de testes.",
-      "adminOnlyConfig": "Somente administradores e proprietários podem alterar a configuração de IA.",
+      "adminOnlyConfig": "Somente administradores e fundadores podem alterar a configuração de IA.",
       "loadFailed": "Falha ao carregar a configuração de IA",
       "providerAndKey": "Provedor e chave",
       "encryptionNotice": "Sua chave é criptografada em repouso (AES-256-GCM) e nunca é exibida novamente depois de salva.",
@@ -2820,7 +2820,7 @@
       "notLinked": "O perfil não está vinculado a uma conta",
       "requiresRole": "Esta ação requer a função {min} ou superior",
       "roleNames": {
-        "owner": "Proprietário",
+        "owner": "Fundador",
         "admin": "Administrador",
         "agent": "Agente",
         "viewer": "Visualizador"
@@ -3053,7 +3053,7 @@
         "loadFailed": "Falha ao carregar os membros",
         "updateFailed": "Falha ao atualizar o membro",
         "roleInvalid": "A função deve ser owner, admin, agent ou viewer",
-        "useTransferOwnership": "Use POST /api/account/transfer-ownership para promover um membro a proprietário"
+        "useTransferOwnership": "Use POST /api/account/transfer-ownership para promover um membro a fundador"
       },
       "nameMustBeString": "O nome deve ser um texto",
       "nameEmpty": "O nome da conta não pode ficar vazio",
@@ -3062,7 +3062,7 @@
       "transferFailed": "Falha ao transferir a propriedade",
       "newOwnerInvalid": "newOwnerUserId deve ser um UUID válido",
       "leave": {
-        "ownerCannotLeave": "O proprietário da conta não pode sair; transfira a propriedade primeiro",
+        "ownerCannotLeave": "O fundador da conta não pode sair; transfira a propriedade primeiro",
         "failed": "Não foi possível sair da conta"
       }
     },
